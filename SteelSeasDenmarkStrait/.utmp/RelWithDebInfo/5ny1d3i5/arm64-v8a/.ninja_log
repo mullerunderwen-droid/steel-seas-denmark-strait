@@ -1,0 +1,12 @@
+# ninja log v5
+185	1070	8179923415473518	FramePacing/CMakeFiles/swappywrapper.dir/UnitySwappyWrapper.cpp.o	88b7d9907879b39f
+1073	2234	8179923425376301	S:/SteelSeasDenmarkStrait/Library/Bee/Android/Prj/IL2CPP/Gradle/unityLibrary/build/intermediates/cxx/RelWithDebInfo/5ny1d3i5/obj/arm64-v8a/libswappywrapper.so	9326e939ffcd7367
+86	4596	8179923450716883	GameActivity/CMakeFiles/game.dir/UGAInputKeyEvent.cpp.o	e181804ab63c3e6c
+67	4627	8179923450932914	GameActivity/CMakeFiles/game.dir/UGAEntry.cpp.o	a9f8fdff0476e0ac
+3	4755	8179923452280294	GameActivity/CMakeFiles/game.dir/UGAConfiguration.cpp.o	22680b7c959a01b2
+166	4807	8179923452935614	GameActivity/CMakeFiles/game.dir/UGAInputMotionEvent.cpp.o	1713e81844590d26
+48	5045	8179923455290714	GameActivity/CMakeFiles/game.dir/UGADebug.cpp.o	a0529a4e991006e2
+139	5438	8179923459249603	GameActivity/CMakeFiles/game.dir/UGASoftKeyboard.cpp.o	516367c589c9f6d3
+107	5711	8179923461862937	GameActivity/CMakeFiles/game.dir/UGAInput.cpp.o	7828c1dbdbecfe4c
+21	5999	8179923464838783	GameActivity/CMakeFiles/game.dir/UGAApplication.cpp.o	5f47eb89b5455f25
+5999	6211	8179923466993361	S:/SteelSeasDenmarkStrait/Library/Bee/Android/Prj/IL2CPP/Gradle/unityLibrary/build/intermediates/cxx/RelWithDebInfo/5ny1d3i5/obj/arm64-v8a/libgame.so	6806468daf8524b3

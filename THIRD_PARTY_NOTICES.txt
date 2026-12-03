@@ -1,0 +1,14 @@
+Third-Party Software & Asset Notices — Steel Seas: Denmark Strait (钢海：丹麦海峡)
+
+1. Google Noto Sans SC (NotoSansSC-Regular.ttf)
+   - Path: SteelSeasDenmarkStrait/Assets/Resources/Fonts/NotoSansSC-Regular.ttf
+   - Copyright: Copyright 2014–2024 Google LLC / Adobe Systems Incorporated
+   - License: SIL Open Font License, Version 1.1 (OFL-1.1)
+   - Full License Text: https://openfontlicense.org/open-font-license-official-text/
+
+2. Unity Runtime & Packages
+   - Built with Unity 6000.0.85f2 and Unity Universal Render Pipeline (URP) 17.0.4.
+   - Unity runtime libraries are distributed under the Unity Companion / Unity Runtime terms.
+
+3. Original Game Code, 3D Models, Textures & Audio
+   - C# gameplay/UI/simulation scripts, procedural Blender 4.2 v2 warship meshes (Bismarck, Prinz Eugen, HMS Hood, HMS Prince of Wales), procedural PBR textures, naval sound effects, and German (de-DE) / English / Chinese voice callouts in this repository are original project assets licensed under the MIT License (see LICENSE).

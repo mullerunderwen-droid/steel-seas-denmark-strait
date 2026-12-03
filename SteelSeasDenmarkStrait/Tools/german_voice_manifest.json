@@ -1,0 +1,66 @@
+[
+  {
+    "clip": "VO_EnemySpotted_DE",
+    "language": "de-DE",
+    "voice": "de-DE-ConradNeural",
+    "text": "Feindliche Großkampfschiffe am Horizont gesichtet!",
+    "seconds": 3.72,
+    "sha256": "595f894dadd5a5e59ecce1a0a7a064daaf9f3c631f3ace453fb6caee3a037c04"
+  },
+  {
+    "clip": "VO_SalvoFire_DE",
+    "language": "de-DE",
+    "voice": "de-DE-ConradNeural",
+    "text": "Alle schweren Geschütze, Feuer frei!",
+    "seconds": 3.096,
+    "sha256": "9c61e69bbf2146d42751994aeb7cb7650a50ebdac94c76368bce2917d404b354"
+  },
+  {
+    "clip": "VO_TargetHit_DE",
+    "language": "de-DE",
+    "voice": "de-DE-ConradNeural",
+    "text": "Volltreffer auf dem feindlichen Schiff!",
+    "seconds": 2.736,
+    "sha256": "28b8dfc386668e2f9dc2453537d09cf578b6e85940ce65a646b0707fe82d3a6a"
+  },
+  {
+    "clip": "VO_Straddle_DE",
+    "language": "de-DE",
+    "voice": "de-DE-ConradNeural",
+    "text": "Ziel eingegabelt! Entfernung halten und erneut feuern!",
+    "seconds": 4.824,
+    "sha256": "32eef04c9a6433b094d1f5b4ede5f5a35bcc22332daf7562baccf15c3d19f75b"
+  },
+  {
+    "clip": "VO_FireAboard_DE",
+    "language": "de-DE",
+    "voice": "de-DE-ConradNeural",
+    "text": "Achtung, Feuer an Deck! Brandabwehr auf Gefechtsstation!",
+    "seconds": 5.016,
+    "sha256": "992b3da3ec88b63325274f4e53505ec4f301b6cee88dc97edd2633cba3981ce9"
+  },
+  {
+    "clip": "VO_Flooding_DE",
+    "language": "de-DE",
+    "voice": "de-DE-ConradNeural",
+    "text": "Wassereinbruch! Leckabwehr sofort einsetzen!",
+    "seconds": 4.464,
+    "sha256": "ce752322bffa107866c8a3815aee7579e5395717ff63adb8e48c34150745a091"
+  },
+  {
+    "clip": "VO_EnemySunk_DE",
+    "language": "de-DE",
+    "voice": "de-DE-ConradNeural",
+    "text": "Das feindliche Kriegsschiff sinkt!",
+    "seconds": 2.712,
+    "sha256": "8910d198bc8a8f9dcc33b9da06f5aba873a4e1ae5b894b2c7c379c47924d2bea"
+  },
+  {
+    "clip": "VO_GunsReady_DE",
+    "language": "de-DE",
+    "voice": "de-DE-ConradNeural",
+    "text": "Schwere Artillerie geladen und feuerbereit!",
+    "seconds": 3.192,
+    "sha256": "35bd8ee0cb330bf217fe2f408d0adbc269f81c4dc6814e515725dbb373edebc9"
+  }
+]

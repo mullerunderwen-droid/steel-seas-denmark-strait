@@ -1,0 +1,90 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9503cb40fa3e91349aa727c100a49320, type: 3}
+  m_Name: Ship_Bismarck
+  m_EditorClassIdentifier: 
+  spec:
+    shipId: Bismarck
+    displayNameCN: "\u4FFE\u65AF\u9EA6\u53F7 (Bismarck)"
+    displayNameEN: KMS Bismarck
+    shipClassCN: "\u6218\u5217\u8230"
+    faction: 0
+    lengthMeters: 251
+    beamMeters: 36
+    draftMeters: 9.3
+    displacementTons: 50300
+    maxSpeedKnots: 30
+    accelMetersPerSec2: 0.46
+    maxTurnRateDegPerSec: 2.4
+    caliberMm: 380
+    muzzleVelocityMps: 820
+    maxRangeMeters: 26000
+    reloadSeconds: 26
+    turretTraverseDegPerSec: 5
+    baseDispersionMetersAt15km: 135
+    apDamage: 1450
+    heDamage: 720
+    heFireChance: 0.16
+    apPenetrationAt15kmMm: 475
+    totalCrew: 2092
+    maxHullHp: 12500
+    beltArmorMm: 320
+    extremityBeltArmorMm: 60
+    deckArmorMm: 120
+    citadelDeckArmorMm: 130
+    turretArmorMm: 360
+    barbetteArmorMm: 340
+    superstructureArmorMm: 35
+    magazineVulnerability: 0.08
+    reliabilityPenalty: 0
+    historicalNoteCN: "1941\u5E745\u6708\u83B1\u8335\u6F14\u4E60\u6D82\u88C5\uFF0C\u7F16\u5236\u4E58\u54582092\u4EBA\u30024\u5EA7\u53CC\u8054380mm\u4E3B\u70AE\uFF0C320mm\u4E3B\u88C5\u4E0E\u7A79\u7532\u9632\u62A4\u6781\u4F73\uFF0C\u4F46\u8230\u8249\u8235\u673A\u8231\u4ECD\u4E3A\u8584\u5F31\u70B9\u3002"
+    turrets:
+    - turretName: Anton (A)
+      shortCode: A
+      gunCount: 2
+      yFracFromCenter: 0.3
+      heightAboveWater: 8
+      barrelLength: 16.5
+      isAftFacing: 0
+      minArcDeg: 0
+      maxArcDeg: 0
+      deadZoneHalfDeg: 38
+    - turretName: Bruno (B)
+      shortCode: B
+      gunCount: 2
+      yFracFromCenter: 0.22
+      heightAboveWater: 11.6
+      barrelLength: 16.5
+      isAftFacing: 0
+      minArcDeg: 0
+      maxArcDeg: 0
+      deadZoneHalfDeg: 32
+    - turretName: Caesar (C)
+      shortCode: C
+      gunCount: 2
+      yFracFromCenter: -0.24
+      heightAboveWater: 11.2
+      barrelLength: 16.5
+      isAftFacing: 1
+      minArcDeg: 0
+      maxArcDeg: 0
+      deadZoneHalfDeg: 34
+    - turretName: Dora (D)
+      shortCode: D
+      gunCount: 2
+      yFracFromCenter: -0.32
+      heightAboveWater: 7.9
+      barrelLength: 16.5
+      isAftFacing: 1
+      minArcDeg: 0
+      maxArcDeg: 0
+      deadZoneHalfDeg: 40
