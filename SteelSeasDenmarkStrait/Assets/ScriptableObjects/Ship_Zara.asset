@@ -1,0 +1,90 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9503cb40fa3e91349aa727c100a49320, type: 3}
+  m_Name: Ship_Zara
+  m_EditorClassIdentifier: 
+  spec:
+    shipId: Zara
+    displayNameCN: "\u624E\u62C9\u53F7 (RN Zara)"
+    displayNameEN: RN Zara
+    shipClassCN: "\u91CD\u5DE1\u6D0B\u8230"
+    faction: 2
+    lengthMeters: 182.8
+    beamMeters: 20.6
+    draftMeters: 6.8
+    displacementTons: 14300
+    maxSpeedKnots: 32
+    accelMetersPerSec2: 0.7
+    maxTurnRateDegPerSec: 3.55
+    caliberMm: 203
+    muzzleVelocityMps: 900
+    maxRangeMeters: 23500
+    reloadSeconds: 15
+    turretTraverseDegPerSec: 7.2
+    baseDispersionMetersAt15km: 122
+    apDamage: 500
+    heDamage: 395
+    heFireChance: 0.21
+    apPenetrationAt15kmMm: 205
+    totalCrew: 841
+    maxHullHp: 6100
+    beltArmorMm: 150
+    extremityBeltArmorMm: 50
+    deckArmorMm: 70
+    citadelDeckArmorMm: 70
+    turretArmorMm: 150
+    barbetteArmorMm: 150
+    superstructureArmorMm: 24
+    magazineVulnerability: 0.11
+    reliabilityPenalty: 0
+    historicalNoteCN: "\u610F\u5927\u5229\u624E\u62C9\u7EA7\u94C1\u7532\u91CD\u5DE1\u6D0B\u8230\uFF0C\u7F16\u5236\u4E58\u5458841\u4EBA\u3002150mm\u4E3B\u88C5\u7532\u5E26\u51A0\u7EDD\u4E8C\u6218\u6761\u7EA6\u91CD\u5DE1\uFF0C\u9AD8\u521D\u901F203mm\u70AE\u7A7F\u6DF1\u4F18\u5F02\u3002"
+    turrets:
+    - turretName: "1\u53F7\u70AE\u5854"
+      shortCode: 1
+      gunCount: 2
+      yFracFromCenter: 0.3
+      heightAboveWater: 6.5
+      barrelLength: 10.8
+      isAftFacing: 0
+      minArcDeg: 0
+      maxArcDeg: 0
+      deadZoneHalfDeg: 34
+    - turretName: "2\u53F7\u70AE\u5854"
+      shortCode: 2
+      gunCount: 2
+      yFracFromCenter: 0.21
+      heightAboveWater: 9.3
+      barrelLength: 10.8
+      isAftFacing: 0
+      minArcDeg: 0
+      maxArcDeg: 0
+      deadZoneHalfDeg: 30
+    - turretName: "3\u53F7\u70AE\u5854"
+      shortCode: 3
+      gunCount: 2
+      yFracFromCenter: -0.23
+      heightAboveWater: 9.1
+      barrelLength: 10.8
+      isAftFacing: 1
+      minArcDeg: 0
+      maxArcDeg: 0
+      deadZoneHalfDeg: 32
+    - turretName: "4\u53F7\u70AE\u5854"
+      shortCode: 4
+      gunCount: 2
+      yFracFromCenter: -0.32
+      heightAboveWater: 6.4
+      barrelLength: 10.8
+      isAftFacing: 1
+      minArcDeg: 0
+      maxArcDeg: 0
+      deadZoneHalfDeg: 38

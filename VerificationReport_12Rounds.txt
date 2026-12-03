@@ -1,0 +1,31 @@
+=== Steel Seas: Denmark Strait — Automated 12-Round Dual-Faction & Modular Systems Verification ===
+
+--- Modular Armor, Crew Casualties & Manual Spotting Unit Checks ---
+  CrewInit=True, SpecificTurretHit=True (Idx=2), SteeringAffected=True, SpeedReduced=True (Mult=0.28), HoodPlungingMagDetonation=True, CrewThresholdSink=True, ArmorAnglingRicochet=True, FullScreenDefault=True
+
+--- Testing Player Faction: German (Denmark Strait 12-Round) ---
+  Turret Arc Check: bowValid=True, bowAftBlocked=True, aftBowBlocked=True
+  Completed Rounds: 10 (Phase=BattleEnded, SimTime=451.5s)
+  Round-1 Uncalibrated Player Hits: 0 (expected 0 — proves NO auto-aim!)
+  Bismarck Distance Traveled: 2242.1m | Salvos Resolved: 39 | Total Calibrated Hits: 57
+    - Bismarck: Crew=446/2092 (21.3%), Fires=1, Flood=11%, Steer=Operational, Prop=Operational, Sunk=True (乘员伤亡过重 (1646/2092 无法战斗)，弃舰沉没)
+    - PrinzEugen: Crew=8/1382 (0.6%), Fires=0, Flood=28%, Steer=Damaged, Prop=Operational, Sunk=True (前主炮/前弹药舱弹药库殉爆！舰体折断沉没)
+    - Hood: Crew=475/1418 (33.5%), Fires=0, Flood=8%, Steer=Operational, Prop=Operational, Sunk=False ()
+    - PrinceOfWales: Crew=1560/1560 (100.0%), Fires=0, Flood=0%, Steer=Operational, Prop=Operational, Sunk=False ()
+
+--- Testing Player Faction: British (Denmark Strait 12-Round) ---
+  Turret Arc Check: bowValid=True, bowAftBlocked=True, aftBowBlocked=True
+  Completed Rounds: 9 (Phase=BattleEnded, SimTime=411.2s)
+  Round-1 Uncalibrated Player Hits: 0 (expected 0 — proves NO auto-aim!)
+  Bismarck Distance Traveled: 2536.8m | Salvos Resolved: 34 | Total Calibrated Hits: 85
+    - Bismarck: Crew=379/2092 (18.1%), Fires=0, Flood=10%, Steer=Destroyed, Prop=Operational, Sunk=True (乘员伤亡过重 (1713/2092 无法战斗)，弃舰沉没)
+    - PrinzEugen: Crew=24/1382 (1.7%), Fires=0, Flood=30%, Steer=Operational, Prop=Operational, Sunk=True (前主炮/前弹药舱弹药库殉爆！舰体折断沉没)
+    - Hood: Crew=586/1418 (41.3%), Fires=0, Flood=0%, Steer=Operational, Prop=Operational, Sunk=False ()
+    - PrinceOfWales: Crew=1560/1560 (100.0%), Fires=0, Flood=0%, Steer=Operational, Prop=Operational, Sunk=False ()
+
+--- Testing All 5 Atlantic Fleet Historical Scenarios (5 Nations, 19 Ships) ---
+  Stage 1 [RiverPlate_1939] (★☆☆☆☆ 入门): Ships=3, Factions=German vs British, Rounds=4, Salvos=12 => PASS
+  Stage 2 [Calabria_1940] (★★☆☆☆ 标准): Ships=4, Factions=British vs Italian, Rounds=4, Salvos=16 => PASS
+  Stage 3 [DenmarkStrait_1941] (★★★☆☆ 经典): Ships=4, Factions=German vs British, Rounds=4, Salvos=16 => PASS
+  Stage 4 [Casablanca_1942] (★★★★☆ 困难): Ships=4, Factions=American vs French, Rounds=4, Salvos=16 => PASS
+  Stage 5 [NorthCape_1943] (★★★★★ 炼狱): Ships=4, Factions=German vs British, Rounds=4, Salvos=16 => PASS

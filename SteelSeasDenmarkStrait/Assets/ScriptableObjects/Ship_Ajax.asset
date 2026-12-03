@@ -1,0 +1,91 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9503cb40fa3e91349aa727c100a49320, type: 3}
+  m_Name: Ship_Ajax
+  m_EditorClassIdentifier: 
+  spec:
+    shipId: Ajax
+    displayNameCN: "\u963F\u8D3E\u514B\u65AF\u53F7 (HMS Ajax)"
+    displayNameEN: HMS Ajax
+    shipClassCN: "\u8F7B\u5DE1\u6D0B\u8230"
+    faction: 1
+    lengthMeters: 169
+    beamMeters: 17
+    draftMeters: 5.8
+    displacementTons: 9740
+    maxSpeedKnots: 32.5
+    accelMetersPerSec2: 0.78
+    maxTurnRateDegPerSec: 4
+    caliberMm: 152
+    muzzleVelocityMps: 841
+    maxRangeMeters: 19500
+    reloadSeconds: 9
+    turretTraverseDegPerSec: 9
+    baseDispersionMetersAt15km: 106
+    apDamage: 260
+    heDamage: 250
+    heFireChance: 0.2
+    apPenetrationAt15kmMm: 118
+    totalCrew: 550
+    maxHullHp: 4500
+    beltArmorMm: 102
+    extremityBeltArmorMm: 28
+    deckArmorMm: 32
+    citadelDeckArmorMm: 38
+    turretArmorMm: 38
+    barbetteArmorMm: 25
+    superstructureArmorMm: 16
+    magazineVulnerability: 0.13
+    reliabilityPenalty: 0
+    historicalNoteCN: "\u5229\u5B89\u5FB7\u7EA7\u8F7B\u5DE1\u6D0B\u8230\uFF0C\u7F16\u5236\u4E58\u5458550\u4EBA\u30028\u95E8152mm
+      9\u79D2\u6781\u901F\u5C04\u901F\uFF0C\u9AD8\u7206\u5F39\u7EB5\u706B\u6D17\u7532\u677F\u538B\u5236\u529B\u60CA\u4EBA\u3002"
+    turrets:
+    - turretName: "A \u70AE\u5854"
+      shortCode: A
+      gunCount: 2
+      yFracFromCenter: 0.31
+      heightAboveWater: 6
+      barrelLength: 8.8
+      isAftFacing: 0
+      minArcDeg: 0
+      maxArcDeg: 0
+      deadZoneHalfDeg: 34
+    - turretName: "B \u70AE\u5854"
+      shortCode: B
+      gunCount: 2
+      yFracFromCenter: 0.22
+      heightAboveWater: 8.5
+      barrelLength: 8.8
+      isAftFacing: 0
+      minArcDeg: 0
+      maxArcDeg: 0
+      deadZoneHalfDeg: 30
+    - turretName: "X \u70AE\u5854"
+      shortCode: X
+      gunCount: 2
+      yFracFromCenter: -0.23
+      heightAboveWater: 8.3
+      barrelLength: 8.8
+      isAftFacing: 1
+      minArcDeg: 0
+      maxArcDeg: 0
+      deadZoneHalfDeg: 32
+    - turretName: "Y \u70AE\u5854"
+      shortCode: Y
+      gunCount: 2
+      yFracFromCenter: -0.32
+      heightAboveWater: 5.9
+      barrelLength: 8.8
+      isAftFacing: 1
+      minArcDeg: 0
+      maxArcDeg: 0
+      deadZoneHalfDeg: 38

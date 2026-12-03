@@ -1,0 +1,80 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9503cb40fa3e91349aa727c100a49320, type: 3}
+  m_Name: Ship_Tuscaloosa
+  m_EditorClassIdentifier: 
+  spec:
+    shipId: Tuscaloosa
+    displayNameCN: "\u5854\u65AF\u5361\u5362\u8428\u53F7 (USS Tuscaloosa)"
+    displayNameEN: USS Tuscaloosa (CA-37)
+    shipClassCN: "\u91CD\u5DE1\u6D0B\u8230"
+    faction: 3
+    lengthMeters: 179.2
+    beamMeters: 18.8
+    draftMeters: 6.4
+    displacementTons: 12460
+    maxSpeedKnots: 32.7
+    accelMetersPerSec2: 0.72
+    maxTurnRateDegPerSec: 3.6
+    caliberMm: 203
+    muzzleVelocityMps: 762
+    maxRangeMeters: 22500
+    reloadSeconds: 15
+    turretTraverseDegPerSec: 7.2
+    baseDispersionMetersAt15km: 116
+    apDamage: 510
+    heDamage: 400
+    heFireChance: 0.22
+    apPenetrationAt15kmMm: 215
+    totalCrew: 868
+    maxHullHp: 5800
+    beltArmorMm: 127
+    extremityBeltArmorMm: 45
+    deckArmorMm: 57
+    citadelDeckArmorMm: 57
+    turretArmorMm: 203
+    barbetteArmorMm: 127
+    superstructureArmorMm: 20
+    magazineVulnerability: 0.11
+    reliabilityPenalty: 0
+    historicalNoteCN: "\u7F8E\u56FD\u65B0\u5965\u5C14\u826F\u7EA7\u91CD\u5DE1\u6D0B\u8230\uFF0C\u7F16\u5236\u4E58\u5458868\u4EBA\u30023\u5EA7\u4E09\u8054\u88C59\u95E8203mm\u91CD\u5F39\u4E3B\u70AE\uFF0C\u88C5\u7532\u4E0E\u706B\u529B\u5728\u91CD\u5DE1\u4E2D\u6781\u4E3A\u5747\u8861\u3002"
+    turrets:
+    - turretName: "Turret 1 \u4E09\u8054"
+      shortCode: 1
+      gunCount: 3
+      yFracFromCenter: 0.3
+      heightAboveWater: 6.5
+      barrelLength: 11
+      isAftFacing: 0
+      minArcDeg: 0
+      maxArcDeg: 0
+      deadZoneHalfDeg: 34
+    - turretName: "Turret 2 \u4E09\u8054"
+      shortCode: 2
+      gunCount: 3
+      yFracFromCenter: 0.21
+      heightAboveWater: 9.3
+      barrelLength: 11
+      isAftFacing: 0
+      minArcDeg: 0
+      maxArcDeg: 0
+      deadZoneHalfDeg: 30
+    - turretName: "Turret 3 \u4E09\u8054"
+      shortCode: 3
+      gunCount: 3
+      yFracFromCenter: -0.28
+      heightAboveWater: 6.5
+      barrelLength: 11
+      isAftFacing: 1
+      minArcDeg: 0
+      maxArcDeg: 0
+      deadZoneHalfDeg: 38

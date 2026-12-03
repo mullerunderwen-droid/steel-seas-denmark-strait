@@ -1,0 +1,90 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9503cb40fa3e91349aa727c100a49320, type: 3}
+  m_Name: Ship_Primauguet
+  m_EditorClassIdentifier: 
+  spec:
+    shipId: Primauguet
+    displayNameCN: "\u666E\u91CC\u83AB\u76D6\u53F7 (MN Primauguet)"
+    displayNameEN: MN Primauguet
+    shipClassCN: "\u8F7B\u5DE1\u6D0B\u8230"
+    faction: 4
+    lengthMeters: 181.3
+    beamMeters: 17.2
+    draftMeters: 5.5
+    displacementTons: 9350
+    maxSpeedKnots: 33
+    accelMetersPerSec2: 0.8
+    maxTurnRateDegPerSec: 3.95
+    caliberMm: 155
+    muzzleVelocityMps: 870
+    maxRangeMeters: 20500
+    reloadSeconds: 10
+    turretTraverseDegPerSec: 8.6
+    baseDispersionMetersAt15km: 112
+    apDamage: 275
+    heDamage: 265
+    heFireChance: 0.21
+    apPenetrationAt15kmMm: 128
+    totalCrew: 578
+    maxHullHp: 4400
+    beltArmorMm: 38
+    extremityBeltArmorMm: 20
+    deckArmorMm: 24
+    citadelDeckArmorMm: 30
+    turretArmorMm: 30
+    barbetteArmorMm: 25
+    superstructureArmorMm: 16
+    magazineVulnerability: 0.16
+    reliabilityPenalty: 0
+    historicalNoteCN: "\u6CD5\u56FD\u8FEA\u76D6\xB7\u7279\u9C81\u5B89\u7EA7\u9AD8\u901F\u8F7B\u5DE1\u6D0B\u8230\uFF0C\u7F16\u5236\u4E58\u5458578\u4EBA\u300233\u8282\u9AD8\u673A\u52A8\u914D8\u95E8155mm\u9AD8\u521D\u901F\u901F\u5C04\u70AE\uFF0C\u4F46\u88C5\u7532\u6781\u8584\u9700\u5168\u7A0B\u4FDD\u6301\u9AD8\u901F\u8F6C\u5411\u89C4\u907F\u3002"
+    turrets:
+    - turretName: "1\u53F7\u70AE\u5854"
+      shortCode: 1
+      gunCount: 2
+      yFracFromCenter: 0.32
+      heightAboveWater: 6
+      barrelLength: 8.8
+      isAftFacing: 0
+      minArcDeg: 0
+      maxArcDeg: 0
+      deadZoneHalfDeg: 34
+    - turretName: "2\u53F7\u70AE\u5854"
+      shortCode: 2
+      gunCount: 2
+      yFracFromCenter: 0.23
+      heightAboveWater: 8.5
+      barrelLength: 8.8
+      isAftFacing: 0
+      minArcDeg: 0
+      maxArcDeg: 0
+      deadZoneHalfDeg: 30
+    - turretName: "3\u53F7\u70AE\u5854"
+      shortCode: 3
+      gunCount: 2
+      yFracFromCenter: -0.24
+      heightAboveWater: 8.3
+      barrelLength: 8.8
+      isAftFacing: 1
+      minArcDeg: 0
+      maxArcDeg: 0
+      deadZoneHalfDeg: 32
+    - turretName: "4\u53F7\u70AE\u5854"
+      shortCode: 4
+      gunCount: 2
+      yFracFromCenter: -0.33
+      heightAboveWater: 5.9
+      barrelLength: 8.8
+      isAftFacing: 1
+      minArcDeg: 0
+      maxArcDeg: 0
+      deadZoneHalfDeg: 38
