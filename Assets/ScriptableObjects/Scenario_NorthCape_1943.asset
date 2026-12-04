@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 13eb120c861bb4243885859169bd7aeb, type: 3}
+  m_Name: Scenario_NorthCape_1943
+  m_EditorClassIdentifier: 
+  scenarioNameCN: "\u5317\u89D2\u6781\u591C\u56F4\u6B7C\u6218 (1943.12.26)"
+  turnSimDurationSeconds: 20
+  playbackTimeScale: 4
+  fixedSimStepSeconds: 0.05
+  maxBallisticExtensionSeconds: 12
+  maxRounds: 34
+  defaultRandomSeed: 19431226

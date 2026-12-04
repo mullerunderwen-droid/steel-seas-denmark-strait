@@ -1,0 +1,77 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9503cb40fa3e91349aa727c100a49320, type: 3}
+  m_Name: Ship_Maestrale
+  m_EditorClassIdentifier: 
+  spec:
+    shipId: Maestrale
+    modelShipId: 
+    textureShipId: 
+    displayNameCN: "\u897F\u5317\u98CE\u53F7 (RN Maestrale)"
+    displayNameEN: RN Maestrale
+    shipClassCN: "\u9A71\u9010\u8230"
+    faction: 2
+    lengthMeters: 106.7
+    beamMeters: 10.2
+    draftMeters: 3.5
+    displacementTons: 2235
+    maxSpeedKnots: 38
+    accelMetersPerSec2: 1.4
+    maxTurnRateDegPerSec: 6.6
+    caliberMm: 120
+    muzzleVelocityMps: 920
+    maxRangeMeters: 16000
+    reloadSeconds: 7.5
+    turretTraverseDegPerSec: 12
+    baseDispersionMetersAt15km: 102
+    apDamage: 185
+    heDamage: 205
+    heFireChance: 0.2
+    apPenetrationAt15kmMm: 86
+    totalCrew: 190
+    maxHullHp: 1950
+    beltArmorMm: 16
+    extremityBeltArmorMm: 12
+    deckArmorMm: 14
+    citadelDeckArmorMm: 14
+    turretArmorMm: 18
+    barbetteArmorMm: 14
+    superstructureArmorMm: 10
+    magazineVulnerability: 0.17
+    reliabilityPenalty: 0
+    historicalNoteCN: "\u610F\u5927\u5229\u897F\u5317\u98CE\u7EA7\u9AD8\u901F\u9A71\u9010\u8230\uFF0C38\u8282\u6781\u901F\u914D6\u7BA1533mm\u91CD\u578B\u9C7C\u96F7\u4E0E\u5316\u5B66\u70DF\u5E55\uFF0C\u5730\u4E2D\u6D77\u96F7\u51FB\u5947\u5175\uFF01"
+    turrets:
+    - turretName: "1\u53F7\u53CC\u8054"
+      shortCode: 1
+      gunCount: 2
+      yFracFromCenter: 0.29
+      heightAboveWater: 4.1
+      barrelLength: 6.2
+      isAftFacing: 0
+      minArcDeg: 0
+      maxArcDeg: 0
+      deadZoneHalfDeg: 34
+    - turretName: "2\u53F7\u53CC\u8054"
+      shortCode: 2
+      gunCount: 2
+      yFracFromCenter: -0.3
+      heightAboveWater: 4
+      barrelLength: 6.2
+      isAftFacing: 1
+      minArcDeg: 0
+      maxArcDeg: 0
+      deadZoneHalfDeg: 36
+    torpedoTubesPerBroadside: 6
+    maxTorpedoSalvos: 3
+    torpedoRangeMeters: 10200
+    reconPlaneCount: 0
+    smokeScreenCharges: 2

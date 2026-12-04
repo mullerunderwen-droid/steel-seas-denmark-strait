@@ -1,0 +1,87 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9503cb40fa3e91349aa727c100a49320, type: 3}
+  m_Name: Ship_Exeter
+  m_EditorClassIdentifier: 
+  spec:
+    shipId: Exeter
+    modelShipId: 
+    textureShipId: 
+    displayNameCN: "\u57C3\u514B\u585E\u7279\u53F7 (HMS Exeter)"
+    displayNameEN: HMS Exeter
+    shipClassCN: "\u91CD\u5DE1\u6D0B\u8230"
+    faction: 1
+    lengthMeters: 175.3
+    beamMeters: 17.7
+    draftMeters: 6.2
+    displacementTons: 10620
+    maxSpeedKnots: 32
+    accelMetersPerSec2: 0.78
+    maxTurnRateDegPerSec: 3.85
+    caliberMm: 203
+    muzzleVelocityMps: 855
+    maxRangeMeters: 22000
+    reloadSeconds: 15
+    turretTraverseDegPerSec: 7.4
+    baseDispersionMetersAt15km: 118
+    apDamage: 460
+    heDamage: 380
+    heFireChance: 0.21
+    apPenetrationAt15kmMm: 175
+    totalCrew: 630
+    maxHullHp: 5200
+    beltArmorMm: 76
+    extremityBeltArmorMm: 32
+    deckArmorMm: 38
+    citadelDeckArmorMm: 51
+    turretArmorMm: 51
+    barbetteArmorMm: 38
+    superstructureArmorMm: 18
+    magazineVulnerability: 0.14
+    reliabilityPenalty: 0
+    historicalNoteCN: "\u7EA6\u514B\u7EA7\u91CD\u5DE1\u6D0B\u8230\uFF0C\u7F16\u5236\u4E58\u5458630\u4EBA\u30026\u95E8203mm\u4E3B\u70AE\uFF08\u524D\u4E8C\u540E\u4E00\uFF09\u673A\u52A8\u7075\u5DE7\uFF0C\u64C5\u957F\u4E0E\u8F7B\u5DE1\u534F\u540C\u62C9\u626F\u5305\u6284\u3002"
+    turrets:
+    - turretName: "A \u70AE\u5854"
+      shortCode: A
+      gunCount: 2
+      yFracFromCenter: 0.3
+      heightAboveWater: 6.3
+      barrelLength: 10.6
+      isAftFacing: 0
+      minArcDeg: 0
+      maxArcDeg: 0
+      deadZoneHalfDeg: 34
+    - turretName: "B \u70AE\u5854"
+      shortCode: B
+      gunCount: 2
+      yFracFromCenter: 0.21
+      heightAboveWater: 9
+      barrelLength: 10.6
+      isAftFacing: 0
+      minArcDeg: 0
+      maxArcDeg: 0
+      deadZoneHalfDeg: 30
+    - turretName: "Y \u70AE\u5854"
+      shortCode: Y
+      gunCount: 2
+      yFracFromCenter: -0.29
+      heightAboveWater: 6.2
+      barrelLength: 10.6
+      isAftFacing: 1
+      minArcDeg: 0
+      maxArcDeg: 0
+      deadZoneHalfDeg: 38
+    torpedoTubesPerBroadside: 3
+    maxTorpedoSalvos: 2
+    torpedoRangeMeters: 10000
+    reconPlaneCount: 1
+    smokeScreenCharges: 0

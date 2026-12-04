@@ -1,0 +1,12 @@
+﻿Library/
+Temp/
+Obj/
+Build/
+Builds/
+Releases/
+Logs/
+UserSettings/
+*.apk
+*.zip
+*.csproj
+*.sln

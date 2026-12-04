@@ -1,0 +1,97 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9503cb40fa3e91349aa727c100a49320, type: 3}
+  m_Name: Ship_Gloucester
+  m_EditorClassIdentifier: 
+  spec:
+    shipId: Gloucester
+    modelShipId: 
+    textureShipId: 
+    displayNameCN: "\u683C\u6D1B\u65AF\u7279\u53F7 (HMS Gloucester)"
+    displayNameEN: HMS Gloucester
+    shipClassCN: "\u8F7B\u5DE1\u6D0B\u8230"
+    faction: 1
+    lengthMeters: 180.3
+    beamMeters: 19
+    draftMeters: 6.3
+    displacementTons: 11650
+    maxSpeedKnots: 32
+    accelMetersPerSec2: 0.88
+    maxTurnRateDegPerSec: 4.4
+    caliberMm: 152
+    muzzleVelocityMps: 841
+    maxRangeMeters: 20500
+    reloadSeconds: 10
+    turretTraverseDegPerSec: 8.4
+    baseDispersionMetersAt15km: 110
+    apDamage: 265
+    heDamage: 255
+    heFireChance: 0.2
+    apPenetrationAt15kmMm: 122
+    totalCrew: 800
+    maxHullHp: 5400
+    beltArmorMm: 114
+    extremityBeltArmorMm: 32
+    deckArmorMm: 51
+    citadelDeckArmorMm: 51
+    turretArmorMm: 102
+    barbetteArmorMm: 51
+    superstructureArmorMm: 18
+    magazineVulnerability: 0.12
+    reliabilityPenalty: 0
+    historicalNoteCN: "\u57CE\u7EA7\u8F7B\u5DE1\u6D0B\u8230\uFF0C\u7F16\u5236\u4E58\u5458800\u4EBA\u30024\u5EA7\u4E09\u8054\u88C5\u517112\u95E8152mm\u4E3B\u70AE\uFF0C\u6CFC\u6C34\u5F0F\u9F50\u5C04\u706B\u529B\u5BC6\u5EA6\u6781\u9AD8\u3002"
+    turrets:
+    - turretName: "A \u4E09\u8054"
+      shortCode: A
+      gunCount: 3
+      yFracFromCenter: 0.31
+      heightAboveWater: 6.5
+      barrelLength: 9
+      isAftFacing: 0
+      minArcDeg: 0
+      maxArcDeg: 0
+      deadZoneHalfDeg: 34
+    - turretName: "B \u4E09\u8054"
+      shortCode: B
+      gunCount: 3
+      yFracFromCenter: 0.22
+      heightAboveWater: 9.2
+      barrelLength: 9
+      isAftFacing: 0
+      minArcDeg: 0
+      maxArcDeg: 0
+      deadZoneHalfDeg: 30
+    - turretName: "X \u4E09\u8054"
+      shortCode: X
+      gunCount: 3
+      yFracFromCenter: -0.24
+      heightAboveWater: 9
+      barrelLength: 9
+      isAftFacing: 1
+      minArcDeg: 0
+      maxArcDeg: 0
+      deadZoneHalfDeg: 32
+    - turretName: "Y \u4E09\u8054"
+      shortCode: Y
+      gunCount: 3
+      yFracFromCenter: -0.33
+      heightAboveWater: 6.4
+      barrelLength: 9
+      isAftFacing: 1
+      minArcDeg: 0
+      maxArcDeg: 0
+      deadZoneHalfDeg: 38
+    torpedoTubesPerBroadside: 3
+    maxTorpedoSalvos: 2
+    torpedoRangeMeters: 10000
+    reconPlaneCount: 1
+    smokeScreenCharges: 2

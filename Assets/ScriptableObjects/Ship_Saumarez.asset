@@ -1,0 +1,97 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9503cb40fa3e91349aa727c100a49320, type: 3}
+  m_Name: Ship_Saumarez
+  m_EditorClassIdentifier: 
+  spec:
+    shipId: Saumarez
+    modelShipId: 
+    textureShipId: 
+    displayNameCN: "\u7D22\u9A6C\u96F7\u5179\u53F7 (HMS Saumarez)"
+    displayNameEN: HMS Saumarez
+    shipClassCN: "\u9A71\u9010\u8230"
+    faction: 1
+    lengthMeters: 110.6
+    beamMeters: 10.9
+    draftMeters: 3.8
+    displacementTons: 2530
+    maxSpeedKnots: 36.7
+    accelMetersPerSec2: 1.38
+    maxTurnRateDegPerSec: 6.5
+    caliberMm: 120
+    muzzleVelocityMps: 808
+    maxRangeMeters: 15500
+    reloadSeconds: 6.5
+    turretTraverseDegPerSec: 13
+    baseDispersionMetersAt15km: 96
+    apDamage: 180
+    heDamage: 205
+    heFireChance: 0.21
+    apPenetrationAt15kmMm: 82
+    totalCrew: 225
+    maxHullHp: 2150
+    beltArmorMm: 18
+    extremityBeltArmorMm: 12
+    deckArmorMm: 14
+    citadelDeckArmorMm: 16
+    turretArmorMm: 20
+    barbetteArmorMm: 14
+    superstructureArmorMm: 10
+    magazineVulnerability: 0.16
+    reliabilityPenalty: 0
+    historicalNoteCN: "\u82F1\u56FDS\u7EA7\u5317\u6781\u96F7\u51FB\u9A71\u9010\u8230\u9886\u8230\uFF0C\u5386\u53F2\u4E0A\u5728\u5317\u89D2\u6781\u591C\u5192\u6B7B\u62B5\u8FD1\u6C99\u6069\u970D\u65AF\u7279\u53F7\u53D1\u5C04\u81F4\u547D\u9C7C\u96F7\uFF01"
+    turrets:
+    - turretName: "A \u70AE"
+      shortCode: A
+      gunCount: 1
+      yFracFromCenter: 0.3
+      heightAboveWater: 4.1
+      barrelLength: 5.8
+      isAftFacing: 0
+      minArcDeg: 0
+      maxArcDeg: 0
+      deadZoneHalfDeg: 34
+    - turretName: "B \u70AE"
+      shortCode: B
+      gunCount: 1
+      yFracFromCenter: 0.2
+      heightAboveWater: 5.9
+      barrelLength: 5.8
+      isAftFacing: 0
+      minArcDeg: 0
+      maxArcDeg: 0
+      deadZoneHalfDeg: 30
+    - turretName: "X \u70AE"
+      shortCode: X
+      gunCount: 1
+      yFracFromCenter: -0.22
+      heightAboveWater: 5.1
+      barrelLength: 5.8
+      isAftFacing: 1
+      minArcDeg: 0
+      maxArcDeg: 0
+      deadZoneHalfDeg: 32
+    - turretName: "Y \u70AE"
+      shortCode: Y
+      gunCount: 1
+      yFracFromCenter: -0.32
+      heightAboveWater: 3.9
+      barrelLength: 5.8
+      isAftFacing: 1
+      minArcDeg: 0
+      maxArcDeg: 0
+      deadZoneHalfDeg: 38
+    torpedoTubesPerBroadside: 4
+    maxTorpedoSalvos: 3
+    torpedoRangeMeters: 10200
+    reconPlaneCount: 0
+    smokeScreenCharges: 2
