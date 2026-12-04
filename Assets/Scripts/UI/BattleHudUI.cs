@@ -43,6 +43,7 @@ namespace SteelSeas.UI
         private Image _btnFireBg;
         private Text _btnFireLabel;
         private Image _btnEndTurnBg;
+        private Text _btnSpeedLabel;
         private Image _btnDcpBg;
         private Text _btnDcpLabel;
         private Text _btnAmmoLabel;
@@ -195,12 +196,12 @@ namespace SteelSeas.UI
             // Cycle enemy target (Tab)
             if (Input.GetKeyDown(KeyCode.Tab)) CycleEnemyTarget();
 
-            if (_tm.CurrentPhase != TurnPhase.PlayerPlanning) return;
+            if (_tm.CurrentPhase == TurnPhase.BattleEnded) return;
 
             var ship = _tm.SelectedPlayerShip;
             if (ship == null || !ship.IsAlive) return;
 
-            // W/S throttle step
+            // W/S throttle step (real-time!)
             if (Input.GetKeyDown(KeyCode.W)) AdjustThrottle(1);
             if (Input.GetKeyDown(KeyCode.S)) AdjustThrottle(-1);
 
@@ -210,43 +211,48 @@ namespace SteelSeas.UI
             if (Input.GetKeyDown(KeyCode.Q)) AdjustHeading(-30f);
             if (Input.GetKeyDown(KeyCode.E)) AdjustHeading(30f);
 
-            // T / R / G tactical consumables: Torpedoes, Catapult Recon Plane, Smoke Screen
-            if (Input.GetKeyDown(KeyCode.T)) ToggleTorpedoOrder();
+            // T (2-stage Arm -> Fire Torpedoes, Ctrl+T cancel), R (Recon), G (Smoke), F (DCP), X (Speed), V (Shell Follow)
+            bool ctrlHeld = Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl);
+            if (Input.GetKeyDown(KeyCode.T))
+            {
+                if (ctrlHeld) _tm.CancelPlayerTorpedoArming();
+                else ToggleTorpedoOrder();
+            }
             if (Input.GetKeyDown(KeyCode.R)) ToggleReconOrder();
             if (Input.GetKeyDown(KeyCode.G)) ToggleSmokeOrder();
+            if (Input.GetKeyDown(KeyCode.F)) _tm.ActivatePlayerDamageControl();
+            if (Input.GetKeyDown(KeyCode.X)) _tm.CycleTimeCompression();
+            if (Input.GetKeyDown(KeyCode.V)) _tm.FollowLatestPlayerShell();
 
             // Arrow keys: precise range & bearing lead calibration (hold Ctrl for ultra-fine step)
-            bool fine = Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl);
-            float rngStep = fine ? 25f : 100f;
-            float brgStep = fine ? 0.05f : 0.22f;
+            float rngStep = ctrlHeld ? 25f : 100f;
+            float brgStep = ctrlHeld ? 0.05f : 0.22f;
 
             if (Input.GetKeyDown(KeyCode.UpArrow)) AdjustRangeOffset(rngStep);
             if (Input.GetKeyDown(KeyCode.DownArrow)) AdjustRangeOffset(-rngStep);
             if (Input.GetKeyDown(KeyCode.LeftArrow)) AdjustBearingOffset(-brgStep);
             if (Input.GetKeyDown(KeyCode.RightArrow)) AdjustBearingOffset(brgStep);
 
-            // Left click toggles fire authorization (locked binocular mode ignores hidden cursor UI overlap!)
+            // Left click (outside UI) or Space (when not in Shell-Follow) fires main guns IMMEDIATELY in real time!
             bool pointerOverUi = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
             bool blockForUi = pointerOverUi && (_camRig == null || !_camRig.IsBinocularMode || _camRig.IsCursorFreeInBinoculars);
             if (!DemoPlatform.TouchControls && Input.GetMouseButtonDown(0) && !blockForUi)
             {
                 ToggleFireAuthorization();
             }
-
-            // Enter confirms player turn
-            if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter))
+            if (!DemoPlatform.TouchControls && Input.GetKeyDown(KeyCode.Space) && (_camRig == null || !_camRig.IsShellFollowMode))
             {
-                _camRig?.SetBinocularMode(false);
-                _tm.ConfirmPlayerTurn();
+                ToggleFireAuthorization();
             }
         }
 
         private void AdjustThrottle(int delta)
         {
             var s = _tm.SelectedPlayerShip;
-            if (s == null || _tm.CurrentPhase != TurnPhase.PlayerPlanning) return;
+            if (s == null || _tm.CurrentPhase == TurnPhase.BattleEnded) return;
             s.CurrentOrder.throttleStep = Mathf.Clamp(s.CurrentOrder.throttleStep + delta, 0, 4);
             s.CurrentOrder.manuallySteeredThisTurn = true;
+            s.CurrentOrder.manualHelmHoldTimer = 18.0f;
             NavalAudioManager.Instance?.PlayUiClick();
             RefreshAllHud();
         }
@@ -254,9 +260,10 @@ namespace SteelSeas.UI
         private void AdjustHeading(float deltaDeg)
         {
             var s = _tm.SelectedPlayerShip;
-            if (s == null || _tm.CurrentPhase != TurnPhase.PlayerPlanning) return;
+            if (s == null || _tm.CurrentPhase == TurnPhase.BattleEnded) return;
             s.CurrentOrder.targetHeadingDeg = (s.CurrentOrder.targetHeadingDeg + deltaDeg + 360f) % 360f;
             s.CurrentOrder.manuallySteeredThisTurn = true;
+            s.CurrentOrder.manualHelmHoldTimer = 18.0f;
             NavalAudioManager.Instance?.PlayUiClick();
             RefreshAllHud();
         }
@@ -264,7 +271,7 @@ namespace SteelSeas.UI
         private void AdjustRangeOffset(float deltaMeters)
         {
             var s = _tm.SelectedPlayerShip;
-            if (s == null || _tm.CurrentPhase != TurnPhase.PlayerPlanning) return;
+            if (s == null || _tm.CurrentPhase == TurnPhase.BattleEnded) return;
             s.CurrentOrder.rangeOffsetMeters = Mathf.Clamp(s.CurrentOrder.rangeOffsetMeters + deltaMeters, -3000f, 3000f);
             s.CurrentOrder.manuallyAimedOrFiredThisTurn = true;
             NavalAudioManager.Instance?.PlayUiClick();
@@ -274,7 +281,7 @@ namespace SteelSeas.UI
         private void AdjustBearingOffset(float deltaDeg)
         {
             var s = _tm.SelectedPlayerShip;
-            if (s == null || _tm.CurrentPhase != TurnPhase.PlayerPlanning) return;
+            if (s == null || _tm.CurrentPhase == TurnPhase.BattleEnded) return;
             s.CurrentOrder.aimBearingOffsetDeg = Mathf.Clamp(s.CurrentOrder.aimBearingOffsetDeg + deltaDeg, -12.0f, 12.0f);
             s.CurrentOrder.manuallyAimedOrFiredThisTurn = true;
             NavalAudioManager.Instance?.PlayUiClick();
@@ -284,77 +291,29 @@ namespace SteelSeas.UI
         private void ToggleFireAuthorization()
         {
             var s = _tm.SelectedPlayerShip;
-            if (s == null || !s.IsAlive || _tm.CurrentPhase != TurnPhase.PlayerPlanning) return;
-            var tgt = _tm.SelectedEnemyTarget;
-            Vector3? aimPt = tgt != null ? s.ComputeAimWorldPoint(tgt, out _) : (Vector3?)null;
-            if (!s.CurrentOrder.fireAuthorized && s.GetReadyTurretCount(aimPt) <= 0)
-            {
-                _tm.AddLog($"{s.Spec.displayNameCN} 当前无就绪或在射界内的主炮塔（请转向或等待装填）。");
-                RefreshAllHud();
-                return;
-            }
-            s.CurrentOrder.fireAuthorized = !s.CurrentOrder.fireAuthorized;
-            s.CurrentOrder.manuallyAimedOrFiredThisTurn = true;
-            NavalAudioManager.Instance?.PlayUiClick();
+            if (s == null || !s.IsAlive || _tm.CurrentPhase == TurnPhase.BattleEnded) return;
+            _tm.FirePlayerShipMainGuns(s);
             RefreshAllHud();
         }
 
         private void ToggleTorpedoOrder()
         {
-            var s = _tm.SelectedPlayerShip;
-            if (s == null || !s.IsAlive || _tm.CurrentPhase != TurnPhase.PlayerPlanning) return;
-            if (s.CurrentOrder.launchTorpedoAuthorized)
-            {
-                s.CurrentOrder.launchTorpedoAuthorized = false;
-                NavalAudioManager.Instance?.PlayUiClick();
-                RefreshAllHud();
-                return;
-            }
-            var tgt = _tm.SelectedEnemyTarget;
-            if (s.CanLaunchTorpedoesAt(tgt, out float brg, out string reasonCN))
-            {
-                s.CurrentOrder.launchTorpedoAuthorized = true;
-                s.CurrentOrder.torpedoAimBearingDeg = brg;
-                s.CurrentOrder.manuallyAimedOrFiredThisTurn = true;
-                _tm.AddLog($"{s.Spec.displayNameCN} 已装定鱼雷扇面（方位 {Mathf.RoundToInt(brg):000}°，确认回合后齐射）！");
-            }
-            else
-            {
-                _tm.AddLog($"{s.Spec.displayNameCN} 无法发射鱼雷：{reasonCN}");
-            }
-            NavalAudioManager.Instance?.PlayUiClick();
+            if (_tm == null || _tm.CurrentPhase == TurnPhase.BattleEnded) return;
+            _tm.TriggerOrLaunchPlayerTorpedoes();
             RefreshAllHud();
         }
 
         private void ToggleReconOrder()
         {
-            var s = _tm.SelectedPlayerShip;
-            if (s == null || !s.IsAlive || _tm.CurrentPhase != TurnPhase.PlayerPlanning) return;
-            if (s.ReconPlanesRemaining <= 0)
-            {
-                _tm.AddLog($"{s.Spec.displayNameCN} 无可用弹射水上侦察机。");
-                NavalAudioManager.Instance?.PlayUiClick();
-                RefreshAllHud();
-                return;
-            }
-            s.CurrentOrder.launchReconAuthorized = !s.CurrentOrder.launchReconAuthorized;
-            NavalAudioManager.Instance?.PlayUiClick();
+            if (_tm == null || _tm.CurrentPhase == TurnPhase.BattleEnded) return;
+            _tm.ActivatePlayerReconPlane();
             RefreshAllHud();
         }
 
         private void ToggleSmokeOrder()
         {
-            var s = _tm.SelectedPlayerShip;
-            if (s == null || !s.IsAlive || _tm.CurrentPhase != TurnPhase.PlayerPlanning) return;
-            if (s.SmokeChargesRemaining <= 0)
-            {
-                _tm.AddLog($"{s.Spec.displayNameCN} 无可用发烟幕装置。");
-                NavalAudioManager.Instance?.PlayUiClick();
-                RefreshAllHud();
-                return;
-            }
-            s.CurrentOrder.deploySmokeAuthorized = !s.CurrentOrder.deploySmokeAuthorized;
-            NavalAudioManager.Instance?.PlayUiClick();
+            if (_tm == null || _tm.CurrentPhase == TurnPhase.BattleEnded) return;
+            _tm.ActivatePlayerSmokeScreen();
             RefreshAllHud();
         }
 
@@ -409,18 +368,16 @@ namespace SteelSeas.UI
             bool bino = _camRig != null && _camRig.IsBinocularMode;
             if (_binocularOverlay != null) _binocularOverlay.SetActive(bino);
 
-            // Top Phase Banner
-            string phaseCN = _tm.CurrentPhase switch
-            {
-                TurnPhase.PlayerPlanning => "我方规划阶段 — 手动开镜校准航行与射击",
-                TurnPhase.PlayerActionPlayback => $"我方回合演出中 ({_tm.PhaseSimElapsed:0.0}s / {_tm.TurnSimDuration:0}s)",
-                TurnPhase.AIPlanning => "敌方舰队研判态势与校射中...",
-                TurnPhase.AIActionPlayback => $"敌方回合演出中 ({_tm.PhaseSimElapsed:0.0}s / {_tm.TurnSimDuration:0}s)",
-                TurnPhase.BattleEnded => "战斗结束",
-                _ => ""
-            };
+            // Top Phase Banner (Continuous Real-Time Naval Combat)
+            int totalSec = Mathf.FloorToInt(_tm.TotalSimTime);
+            string timeStr = $"{totalSec / 60:00}:{totalSec % 60:00}";
+            string scenName = _tm.ActiveScenario != null ? _tm.ActiveScenario.shortNameCN : "大西洋海战";
             if (_topPhaseText != null)
-                _topPhaseText.text = $"第 {_tm.CurrentRound} / {_tm.MaxRounds} 轮   |   {phaseCN}   |   模拟时刻 {_tm.TotalSimTime:0}s";
+            {
+                _topPhaseText.text = _tm.CurrentPhase == TurnPhase.BattleEnded
+                    ? $"战斗结束   |   {scenName}   |   总耗时 {timeStr}"
+                    : $"实时海战 · {scenName}   |   战时 {timeStr}   |   时间倍速 {_tm.CurrentTimeScaleLabel} [X]";
+            }
 
             var ship = _tm.SelectedPlayerShip;
             var tgt = _tm.SelectedEnemyTarget;
@@ -547,7 +504,11 @@ namespace SteelSeas.UI
                         : new Color(0.24f, 0.24f, 0.26f, 0.85f);
                 }
 
-                // Update Torpedo / Recon / Smoke tactical buttons
+                // Update 3D Torpedo Aiming Cone on ocean surface for selected player ship
+                foreach (var ps in _tm.PlayerShips)
+                    if (ps != null) ps.UpdateTorpedoAimConeVisual(ps == ship && (_camRig == null || !_camRig.IsShellFollowMode), tgt);
+
+                // Update 2-Stage Torpedo / Recon / Smoke tactical buttons
                 if (_btnTorpBg != null && _btnTorpLabel != null)
                 {
                     if (ship.Spec.torpedoTubesPerBroadside <= 0 || ship.Spec.maxTorpedoSalvos <= 0)
@@ -555,26 +516,34 @@ namespace SteelSeas.UI
                         _btnTorpLabel.text = "无鱼雷管";
                         _btnTorpBg.color = new Color(0.16f, 0.18f, 0.20f, 0.70f);
                     }
-                    else if (ship.CurrentOrder.launchTorpedoAuthorized)
-                    {
-                        _btnTorpLabel.text = $"鱼雷已装定 ✓ [{ship.TorpedoSalvosRemaining}]";
-                        _btnTorpBg.color = new Color(0.14f, 0.56f, 0.58f, 0.96f);
-                    }
-                    else if (ship.TorpedoCooldownRounds > 0)
-                    {
-                        _btnTorpLabel.text = $"鱼雷装填({ship.TorpedoCooldownRounds}轮)";
-                        _btnTorpBg.color = new Color(0.20f, 0.22f, 0.26f, 0.82f);
-                    }
                     else if (ship.TorpedoSalvosRemaining <= 0)
                     {
                         _btnTorpLabel.text = "鱼雷耗尽";
                         _btnTorpBg.color = new Color(0.18f, 0.18f, 0.20f, 0.72f);
                     }
+                    else if (ship.TorpedoReloadSeconds > 0.05f)
+                    {
+                        _btnTorpLabel.text = $"鱼雷装填 {ship.TorpedoReloadSeconds:0}s ×{ship.TorpedoSalvosRemaining}";
+                        _btnTorpBg.color = new Color(0.20f, 0.22f, 0.26f, 0.82f);
+                    }
+                    else if (ship.TorpedoState == TorpedoTubeState.ArmedAiming)
+                    {
+                        bool canFire = ship.CheckTorpedoLaunchReady(tgt, out _, out bool inArc, out bool inRange, out _);
+                        if (canFire)
+                        {
+                            _btnTorpLabel.text = $"▶ 再按发射鱼雷! [T] ×{ship.TorpedoSalvosRemaining}";
+                            _btnTorpBg.color = new Color(0.12f, 0.62f, 0.64f, 0.98f);
+                        }
+                        else
+                        {
+                            _btnTorpLabel.text = !inRange ? "鱼雷待发(超距) [T]" : "鱼雷待发(请转侧舷)";
+                            _btnTorpBg.color = new Color(0.72f, 0.44f, 0.14f, 0.96f);
+                        }
+                    }
                     else
                     {
-                        bool inRng = ship.CanLaunchTorpedoesAt(tgt, out _, out _);
-                        _btnTorpLabel.text = inRng ? $"发射鱼雷 [T] ×{ship.TorpedoSalvosRemaining}" : $"鱼雷(超距) ×{ship.TorpedoSalvosRemaining}";
-                        _btnTorpBg.color = inRng ? new Color(0.18f, 0.38f, 0.48f, 0.94f) : new Color(0.22f, 0.25f, 0.28f, 0.82f);
+                        _btnTorpLabel.text = $"鱼雷装定 [T] ×{ship.TorpedoSalvosRemaining}";
+                        _btnTorpBg.color = new Color(0.18f, 0.36f, 0.46f, 0.94f);
                     }
                 }
 
@@ -585,11 +554,6 @@ namespace SteelSeas.UI
                         _btnReconLabel.text = "无侦察机";
                         _btnReconBg.color = new Color(0.16f, 0.18f, 0.20f, 0.70f);
                     }
-                    else if (ship.CurrentOrder.launchReconAuthorized)
-                    {
-                        _btnReconLabel.text = $"侦察机待弹射 ✓";
-                        _btnReconBg.color = new Color(0.58f, 0.48f, 0.16f, 0.96f);
-                    }
                     else if (ship.ReconPlanesRemaining <= 0)
                     {
                         _btnReconLabel.text = _tm.HasActiveReconFor(_tm.PlayerFaction) ? "侦察机校射中" : "侦察机耗尽";
@@ -597,7 +561,7 @@ namespace SteelSeas.UI
                     }
                     else
                     {
-                        _btnReconLabel.text = $"侦察机 [R] ×{ship.ReconPlanesRemaining}";
+                        _btnReconLabel.text = $"弹射侦察机 [R] ×{ship.ReconPlanesRemaining}";
                         _btnReconBg.color = new Color(0.26f, 0.34f, 0.44f, 0.94f);
                     }
                 }
@@ -608,11 +572,6 @@ namespace SteelSeas.UI
                     {
                         _btnSmokeLabel.text = "无烟幕";
                         _btnSmokeBg.color = new Color(0.16f, 0.18f, 0.20f, 0.70f);
-                    }
-                    else if (ship.CurrentOrder.deploySmokeAuthorized)
-                    {
-                        _btnSmokeLabel.text = $"烟幕待施放 ✓";
-                        _btnSmokeBg.color = new Color(0.42f, 0.48f, 0.54f, 0.96f);
                     }
                     else if (ship.SmokeChargesRemaining <= 0)
                     {
@@ -626,24 +585,19 @@ namespace SteelSeas.UI
                     }
                 }
 
-                // DCP button
-                if (ship.Damage.DcpCooldownRounds > 0)
+                // DCP button (real-time countdown)
+                if (ship.Damage.DcpCooldownSeconds > 0.05f)
                 {
-                    _btnDcpLabel.text = $"损管冷却 ({ship.Damage.DcpCooldownRounds}轮)";
+                    _btnDcpLabel.text = $"损管冷却 ({ship.Damage.DcpCooldownSeconds:0}s)";
                     _btnDcpBg.color = new Color(0.22f, 0.24f, 0.27f, 0.85f);
-                }
-                else if (ship.CurrentOrder.activateDamageControl)
-                {
-                    _btnDcpLabel.text = "损管已排程 ✓";
-                    _btnDcpBg.color = new Color(0.22f, 0.56f, 0.32f, 0.95f);
                 }
                 else
                 {
-                    _btnDcpLabel.text = ship.Damage.CanActivateDamageControl ? "启动损管 (DCP)" : "损管就绪";
+                    _btnDcpLabel.text = ship.Damage.CanActivateDamageControl ? "立即损管 [F]" : "损管就绪";
                     _btnDcpBg.color = ship.Damage.CanActivateDamageControl ? new Color(0.75f, 0.35f, 0.14f, 0.95f) : new Color(0.18f, 0.24f, 0.30f, 0.85f);
                 }
 
-                // Gunnery status
+                // Gunnery status (real-time main battery reload & instant firing!)
                 Vector3? aimPt = tgt != null ? ship.ComputeAimWorldPoint(tgt, out _) : (Vector3?)null;
                 int rdyTurrets = ship.GetReadyTurretCount(aimPt);
                 int rdyGuns = ship.GetAvailableGunCount(aimPt);
@@ -655,27 +609,30 @@ namespace SteelSeas.UI
                 _btnAmmoLabel.text = ship.CurrentOrder.ammoType == AmmoType.AP ? "弹药：AP 穿甲" : "弹药：HE 高爆";
                 _btnSalvoLabel.text = ship.CurrentOrder.salvoMode == SalvoMode.FullSalvo ? "模式：全齐射" : "模式：半齐射";
 
-                if (ship.CurrentOrder.fireAuthorized)
+                if (rdyTurrets > 0)
                 {
-                    _btnFireLabel.text = "已授权开火 ✓ (左键取消)";
-                    _btnFireBg.color = new Color(0.76f, 0.22f, 0.14f, 0.96f);
+                    _btnFireLabel.text = $"▶ 主炮开火 ({rdyTurrets}/{ship.Turrets.Length}座就绪) [左键]";
+                    _btnFireBg.color = new Color(0.76f, 0.24f, 0.14f, 0.96f);
                 }
                 else
                 {
-                    _btnFireLabel.text = rdyTurrets > 0 ? "授权主炮齐射 (左键)" : "无射界/装填中";
-                    _btnFireBg.color = rdyTurrets > 0 ? new Color(0.24f, 0.36f, 0.48f, 0.95f) : new Color(0.20f, 0.22f, 0.25f, 0.80f);
+                    _btnFireLabel.text = minRel > 0.05f ? $"主炮装填中... {minRel:0.0}s" : "炮塔不在射界(请转向)";
+                    _btnFireBg.color = new Color(0.20f, 0.22f, 0.26f, 0.84f);
                 }
+
+                if (_btnSpeedLabel != null)
+                    _btnSpeedLabel.text = $"倍速: {_tm.CurrentTimeScaleLabel} [X]";
 
                 if (ship.LastSalvoFeedback != null)
                     _salvoFeedbackText.text = $"上轮校射：{ship.LastSalvoFeedback.spottingAdviceCN}";
                 else
-                    _salvoFeedbackText.text = "上轮校射：尚未试射（按 Shift 开镜自由移动准星校准提前量与射距）";
+                    _salvoFeedbackText.text = "实时校射：按 Shift 开镜瞄准，左键立即开火，[T] 两段式装定/发射鱼雷";
             }
 
             if (_btnEndTurnBg != null)
-                _btnEndTurnBg.color = _tm.CurrentPhase == TurnPhase.PlayerPlanning
+                _btnEndTurnBg.color = _tm.TimeCompressionIndex > 0
                     ? new Color(0.72f, 0.48f, 0.14f, 0.96f)
-                    : new Color(0.24f, 0.26f, 0.29f, 0.78f);
+                    : new Color(0.22f, 0.34f, 0.44f, 0.94f);
 
             // Combat Log (last 5 lines, cleanly bounded inside box)
             if (_combatLogText != null)
@@ -699,7 +656,8 @@ namespace SteelSeas.UI
         {
             if (_lookoutLayer == null || _camRig == null || _camRig.MainCam == null) return;
 
-            bool showLookout = !_camRig.IsBinocularMode && !_camRig.IsInImpactObservation && _tm.CurrentPhase != TurnPhase.BattleEnded;
+            bool isImpactObs = _camRig.IsInImpactObservation && _camRig.ShellFollowTargetShip != null;
+            bool showLookout = !_camRig.IsBinocularMode && _tm.CurrentPhase != TurnPhase.BattleEnded;
             _lookoutLayer.gameObject.SetActive(showLookout);
             if (!showLookout) return;
 
@@ -743,7 +701,7 @@ namespace SteelSeas.UI
                     _lookoutLabels[s.Spec.shipId] = lbl;
                 }
 
-                if (isSelf || !s.IsAlive)
+                if (isSelf || !s.IsAlive || (isImpactObs && s != _camRig.ShellFollowTargetShip))
                 {
                     markerRt.gameObject.SetActive(false);
                     continue;
@@ -1127,15 +1085,10 @@ namespace SteelSeas.UI
                 ToggleFriendlyAssist, out _btnAssistLabel);
             _btnAssistLabel.fontSize = 13;
 
-            _btnDcpBg = CreateSmallBtn("BtnDCP", leftPanel.transform, "损管 (DCP)", new Vector2(504, -8), new Vector2(126, 30), () =>
+            _btnDcpBg = CreateSmallBtn("BtnDCP", leftPanel.transform, "立即损管 [F]", new Vector2(504, -8), new Vector2(126, 30), () =>
             {
-                var s = _tm.SelectedPlayerShip;
-                if (s != null && _tm.CurrentPhase == TurnPhase.PlayerPlanning && s.Damage.CanActivateDamageControl)
-                {
-                    s.CurrentOrder.activateDamageControl = !s.CurrentOrder.activateDamageControl;
-                    NavalAudioManager.Instance?.PlayUiClick();
-                    RefreshAllHud();
-                }
+                _tm.ActivatePlayerDamageControl();
+                RefreshAllHud();
             }, out _btnDcpLabel);
             _btnDcpLabel.fontSize = 13;
 
@@ -1178,7 +1131,7 @@ namespace SteelSeas.UI
             CreateSmallBtn("BtnAmmo", rightPanel.transform, "弹药：AP", new Vector2(10, -64), new Vector2(138, 34), () =>
             {
                 var s = _tm.SelectedPlayerShip;
-                if (s != null && _tm.CurrentPhase == TurnPhase.PlayerPlanning)
+                if (s != null && _tm.CurrentPhase != TurnPhase.BattleEnded)
                 {
                     s.CurrentOrder.ammoType = s.CurrentOrder.ammoType == AmmoType.AP ? AmmoType.HE : AmmoType.AP;
                     NavalAudioManager.Instance?.PlayUiClick();
@@ -1189,7 +1142,7 @@ namespace SteelSeas.UI
             CreateSmallBtn("BtnSalvo", rightPanel.transform, "模式：全齐射", new Vector2(154, -64), new Vector2(138, 34), () =>
             {
                 var s = _tm.SelectedPlayerShip;
-                if (s != null && _tm.CurrentPhase == TurnPhase.PlayerPlanning)
+                if (s != null && _tm.CurrentPhase != TurnPhase.BattleEnded)
                 {
                     s.CurrentOrder.salvoMode = s.CurrentOrder.salvoMode == SalvoMode.FullSalvo ? SalvoMode.HalfSalvo : SalvoMode.FullSalvo;
                     NavalAudioManager.Instance?.PlayUiClick();
@@ -1206,22 +1159,27 @@ namespace SteelSeas.UI
             CreateSmallBtn("BtnRngM", rightPanel.transform, "减距-100", new Vector2(444, -64), new Vector2(98, 34), () => AdjustRangeOffset(-100f));
             CreateSmallBtn("BtnRngP", rightPanel.transform, "增距+100", new Vector2(548, -64), new Vector2(98, 34), () => AdjustRangeOffset(100f));
 
-            // v1.1.0 Tactical Consumables Row (Torpedoes, Catapult Recon Plane, Smoke Screen)
-            _btnTorpBg = CreateSmallBtn("BtnTorp", rightPanel.transform, "发射鱼雷 [T]", new Vector2(10, -104), new Vector2(210, 34),
+            // v1.2.0 Tactical Consumables Row (2-Stage Torpedoes, Catapult Recon Plane, Smoke Screen)
+            _btnTorpBg = CreateSmallBtn("BtnTorp", rightPanel.transform, "鱼雷装定 [T]", new Vector2(10, -104), new Vector2(226, 34),
                 ToggleTorpedoOrder, out _btnTorpLabel);
             _btnTorpLabel.fontSize = 14;
-            _btnReconBg = CreateSmallBtn("BtnRecon", rightPanel.transform, "侦察机 [R]", new Vector2(226, -104), new Vector2(208, 34),
+            _btnReconBg = CreateSmallBtn("BtnRecon", rightPanel.transform, "弹射侦察机 [R]", new Vector2(242, -104), new Vector2(202, 34),
                 ToggleReconOrder, out _btnReconLabel);
             _btnReconLabel.fontSize = 14;
-            _btnSmokeBg = CreateSmallBtn("BtnSmoke", rightPanel.transform, "施放烟幕 [G]", new Vector2(440, -104), new Vector2(206, 34),
+            _btnSmokeBg = CreateSmallBtn("BtnSmoke", rightPanel.transform, "施放烟幕 [G]", new Vector2(450, -104), new Vector2(196, 34),
                 ToggleSmokeOrder, out _btnSmokeLabel);
             _btnSmokeLabel.fontSize = 14;
 
-            _btnFireBg = CreateSmallBtn("BtnFire", rightPanel.transform, "授权主炮齐射 (左键)", new Vector2(10, -148), new Vector2(296, 58),
+            _btnFireBg = CreateSmallBtn("BtnFire", rightPanel.transform, "▶ 主炮开火 [左键]", new Vector2(10, -148), new Vector2(336, 58),
                 ToggleFireAuthorization, out _btnFireLabel);
 
-            _btnEndTurnBg = CreateSmallBtn("BtnEndTurn", rightPanel.transform, "▶ 结束本方行动 [Enter]", new Vector2(314, -148), new Vector2(332, 58),
-                () => { _camRig?.SetBinocularMode(false); _tm.ConfirmPlayerTurn(); }, out _);
+            _btnEndTurnBg = CreateSmallBtn("BtnSpeed", rightPanel.transform, "倍速: 1x [X]", new Vector2(354, -148), new Vector2(142, 58),
+                () => { _tm.CycleTimeCompression(); RefreshAllHud(); }, out _btnSpeedLabel);
+            _btnSpeedLabel.fontSize = 14;
+
+            CreateSmallBtn("BtnFollow", rightPanel.transform, "追踪炮弹 [V]", new Vector2(502, -148), new Vector2(144, 58),
+                () => { _tm.FollowLatestPlayerShell(); }, out Text followLbl);
+            followLbl.fontSize = 14;
 
             // 7. Voiceover Subtitle Strip
             _subtitleText = CreateText("Subtitle", canvasGo.transform, "", 20, FontStyle.Bold, new Color(0.98f, 0.94f, 0.72f),

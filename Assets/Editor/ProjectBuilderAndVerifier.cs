@@ -301,19 +301,24 @@ namespace SteelSeas.EditorTools
             int totalSalvoEvents = 0;
             int totalHits = 0;
             int round1PlayerHits = 0;
+            var seenFirstPlayerSalvo = new HashSet<string>();
             ballistics.OnSalvoComplete += (fb, shooter) =>
             {
                 totalSalvoEvents++;
                 totalHits += fb.hits;
-                if (fb.roundNumber == 1 && shooter.Spec.faction == playerFaction)
+                if (shooter.Spec.faction == playerFaction && seenFirstPlayerSalvo.Add(shooter.Spec.shipId))
                     round1PlayerHits += fb.hits;
             };
 
             int safetyTicks = 0;
-            while (tm.CurrentRound <= targetRounds && tm.CurrentPhase != TurnPhase.BattleEnded && safetyTicks < 80000)
+            float nextPlayerCheckTime = 0f;
+            float maxSimSec = targetRounds * 20f;
+            var consumedFb = new Dictionary<string, SalvoFeedback>();
+            while (tm.TotalSimTime < maxSimSec && tm.CurrentPhase != TurnPhase.BattleEnded && safetyTicks < 12000)
             {
-                if (tm.CurrentPhase == TurnPhase.PlayerPlanning)
+                if (tm.TotalSimTime >= nextPlayerCheckTime)
                 {
+                    nextPlayerCheckTime = tm.TotalSimTime + 2.0f;
                     foreach (var ps in tm.PlayerShips)
                     {
                         if (!ps.IsAlive) continue;
@@ -321,31 +326,29 @@ namespace SteelSeas.EditorTools
                         if (tgt != null)
                         {
                             ps.CurrentOrder.targetShipId = tgt.Spec.shipId;
-                            // Round 1: fire UNCALIBRATED (proves no auto-hit cheat!).
-                            // Round 2+: bracket manually using LastSalvoFeedback water splashes!
-                            if (tm.CurrentRound > 1 && ps.LastSalvoFeedback != null && ps.LastSalvoFeedback.targetName == tgt.Spec.displayNameCN)
+                            var fb = ps.LastSalvoFeedback;
+                            if (fb != null && fb.targetName == tgt.Spec.displayNameCN &&
+                                (!consumedFb.TryGetValue(ps.Spec.shipId, out var prev) || !ReferenceEquals(prev, fb)))
                             {
+                                consumedFb[ps.Spec.shipId] = fb;
                                 ps.CurrentOrder.rangeOffsetMeters = Mathf.Clamp(
-                                    ps.CurrentOrder.rangeOffsetMeters - ps.LastSalvoFeedback.avgRangeErrorMeters * 0.85f,
+                                    ps.CurrentOrder.rangeOffsetMeters - fb.avgRangeErrorMeters * 0.85f,
                                     -2800f, 2800f);
                                 ps.CurrentOrder.aimBearingOffsetDeg = Mathf.Clamp(
-                                    ps.CurrentOrder.aimBearingOffsetDeg - ps.LastSalvoFeedback.avgBearingErrorDeg * 0.85f,
+                                    ps.CurrentOrder.aimBearingOffsetDeg - fb.avgBearingErrorDeg * 0.85f,
                                     -12f, 12f);
                             }
 
                             float brg = NavalPhysics.DirectionToHeadingDeg(tgt.Kinematics.Position - ps.Kinematics.Position);
                             ps.CurrentOrder.targetHeadingDeg = (brg + 70f) % 360f;
                             ps.CurrentOrder.ammoType = (tm.CurrentRound % 3 == 0) ? AmmoType.HE : AmmoType.AP;
-                            ps.CurrentOrder.fireAuthorized = ps.GetReadyTurretCount() > 0;
-                            if (ps.Damage.CanActivateDamageControl) ps.CurrentOrder.activateDamageControl = true;
+                            if (ps.Damage.CanActivateDamageControl) ps.Damage.ActivateDamageControl(ps.Turrets);
+                            if (!ballistics.HasAirborneSalvoFrom(ps) && ps.GetReadyTurretCount() > 0)
+                                tm.FirePlayerShipMainGuns(ps);
                         }
                     }
-                    tm.ConfirmPlayerTurn();
                 }
-                else
-                {
-                    tm.StepFixedSimulation(tm.FixedSimStep);
-                }
+                tm.StepFixedSimulation(tm.FixedSimStep);
                 safetyTicks++;
             }
 
@@ -408,34 +411,30 @@ namespace SteelSeas.EditorTools
                 ballistics.OnSalvoComplete += (fb, shooter) => { salvos++; };
 
                 int safety = 0;
-                while (tm.CurrentRound <= 4 && tm.CurrentPhase != TurnPhase.BattleEnded && safety < 25000)
+                float nextFireCheck = 0f;
+                while (tm.TotalSimTime < 75f && tm.CurrentPhase != TurnPhase.BattleEnded && safety < 4000)
                 {
-                    if (tm.CurrentPhase == TurnPhase.PlayerPlanning)
+                    if (tm.TotalSimTime >= nextFireCheck)
                     {
-                        foreach (var ps in tm.PlayerShips)
+                        nextFireCheck = tm.TotalSimTime + 2.5f;
+                        if (tm.SelectedPlayerShip != null && tm.SelectedPlayerShip.IsAlive)
                         {
-                            if (!ps.IsAlive) continue;
                             var tgt = tm.GetFirstAlive(tm.AiShips);
                             if (tgt != null)
                             {
-                                ps.CurrentOrder.targetShipId = tgt.Spec.shipId;
-                                float brg = NavalPhysics.DirectionToHeadingDeg(tgt.Kinematics.Position - ps.Kinematics.Position);
-                                bool allFwd = ps.Spec.turrets.TrueForAll(t => !t.isAftFacing);
-                                ps.CurrentOrder.targetHeadingDeg = (brg + (allFwd ? 30f : 70f)) % 360f;
-                                ps.CurrentOrder.fireAuthorized = ps.GetReadyTurretCount() > 0;
+                                float brg = NavalPhysics.DirectionToHeadingDeg(tgt.Kinematics.Position - tm.SelectedPlayerShip.Kinematics.Position);
+                                bool allFwd = tm.SelectedPlayerShip.Spec.turrets.TrueForAll(t => !t.isAftFacing);
+                                tm.SelectedPlayerShip.CurrentOrder.targetHeadingDeg = (brg + (allFwd ? 30f : 70f)) % 360f;
+                                tm.FirePlayerShipMainGuns(tm.SelectedPlayerShip);
                             }
                         }
-                        tm.ConfirmPlayerTurn();
                     }
-                    else
-                    {
-                        tm.StepFixedSimulation(tm.FixedSimStep);
-                    }
+                    tm.StepFixedSimulation(tm.FixedSimStep);
                     safety++;
                 }
 
-                bool ok = (tm.CurrentRound >= 4 || tm.CurrentPhase == TurnPhase.BattleEnded) && salvos >= 2;
-                sb.AppendLine($"  Stage {scen.stageIndex} [{scen.scenarioId}] ({scen.battleScaleTagCN} | {scen.factionADifficultyLabelCN} vs {scen.factionBDifficultyLabelCN}): Ships={ships.Count}, Factions={scen.factionA} vs {scen.factionB}, Rounds={tm.CurrentRound - 1}, Salvos={salvos} => {(ok ? "PASS" : "FAIL")}");
+                bool ok = (tm.TotalSimTime >= 70f || tm.CurrentPhase == TurnPhase.BattleEnded) && salvos >= 2;
+                sb.AppendLine($"  Stage {scen.stageIndex} [{scen.scenarioId}] ({scen.battleScaleTagCN} | {scen.factionADifficultyLabelCN} vs {scen.factionBDifficultyLabelCN}): Ships={ships.Count}, Factions={scen.factionA} vs {scen.factionB}, SimTime={tm.TotalSimTime:0}s, Salvos={salvos} => {(ok ? "PASS" : "FAIL")}");
                 if (!ok) allOk = false;
                 UnityEngine.Object.DestroyImmediate(root);
             }
@@ -444,11 +443,16 @@ namespace SteelSeas.EditorTools
 
         private static bool VerifyV11TacticalSystems(StringBuilder sb)
         {
-            var scen = BattleScenarioCatalog.CreateCalabria1940(); // 4v5 large fleet
-            var root = new GameObject("VerifyV11Tactical");
+            var scen = BattleScenarioCatalog.CreateCalabria1940(); // 4v5 = 9-ship large fleet
+            var root = new GameObject("VerifyV12RealtimeTactical");
             var ballistics = root.AddComponent<BallisticsEngine>();
+            var camGo = new GameObject("TestCam");
+            camGo.transform.SetParent(root.transform);
+            camGo.AddComponent<Camera>();
+            var camRig = camGo.AddComponent<NavalCameraRig>();
             var tm = root.AddComponent<TurnManager>();
             tm.Ballistics = ballistics;
+            tm.CameraRig = camRig;
 
             var ships = new List<ShipController>();
             var allPlacements = new List<ShipSpawnPlacement>();
@@ -457,7 +461,7 @@ namespace SteelSeas.EditorTools
             foreach (var p in allPlacements)
             {
                 var spec = HistoricalDatabase.GetById(p.shipId);
-                var sGo = new GameObject("V11_" + spec.shipId);
+                var sGo = new GameObject("V12_" + spec.shipId);
                 sGo.transform.SetParent(root.transform);
                 var sc = sGo.AddComponent<ShipController>();
                 var turrets = new List<TurretController>();
@@ -478,60 +482,73 @@ namespace SteelSeas.EditorTools
             tm.InitializeBattle(ships, scen.factionA, 19400709, scen);
             tm.AutoFriendlyAssistFire = true;
 
-            // 1. Friendly Escort Coordinated Fire: ONLY authorize flagship PlayerShips[0], confirm turn, verify >= 2 friendly ships fire!
+            // 1. Real-Time Main Gun Reload Gate + Dense-Fleet Shell-Follow Target Lock Accuracy!
+            // Have PlayerShips[0] (Warspite) fire at AiShips[0] (GiulioCesare), THEN select PlayerShips[2] (Gloucester)
+            // targeting AiShips[3] (Pola, in dense 5-ship Italian screen) and verify ShellFollow strictly locks onto Pola!
+            var flagship = tm.PlayerShips[0];
+            int f0 = tm.FirePlayerShipMainGuns(flagship);
+            int f0ImmediateSecond = tm.FirePlayerShipMainGuns(flagship); // MUST be 0 while reloading!
+            bool anyReloading = false;
+            foreach (var t in flagship.Turrets) if (t.ReloadRemainingSeconds > 10f) anyReloading = true;
+            bool reloadGateOk = f0 > 0 && f0ImmediateSecond == 0 && anyReloading;
+
+            var gloucester = tm.PlayerShips[2];
+            var pola = tm.AiShips[3];
+            tm.SelectPlayerShip(2);
+            tm.SelectEnemyTarget(pola);
+            int fGlouc = tm.FirePlayerShipMainGuns(gloucester);
+            bool shellFollowLockOk = fGlouc > 0 && camRig.IsShellFollowMode && camRig.ShellFollowTargetShip == pola;
+            camRig.CancelShellFollow();
+
+            // 2. Real-Time Recon Plane & Smoke Screen
+            float trueDist = Vector3.Distance(gloucester.Kinematics.Position, pola.Kinematics.Position);
+            float biasBeforeRecon = Mathf.Abs(gloucester.GetObservedDistanceMeters(pola) - trueDist);
+            tm.ActivatePlayerReconPlane();
+            float biasAfterRecon = Mathf.Abs(gloucester.GetObservedDistanceMeters(pola) - trueDist);
+            bool reconOk = tm.ActiveReconPlanes.Count >= 1 && tm.IsTargetAerialSpottedFor(scen.factionA, pola) && biasAfterRecon <= biasBeforeRecon * 0.45f + 5f;
+
+            var dd = tm.PlayerShips[tm.PlayerShips.Count - 1]; // Nubian
+            tm.SelectPlayerShip(tm.PlayerShips.Count - 1);
+            tm.ActivatePlayerSmokeScreen();
+            bool smokeOk = tm.ActiveSmokeZones.Count >= 1 && tm.IsLineScreenedBySmoke(dd.Kinematics.Position - Vector3.forward * 800f, dd.Kinematics.Position + Vector3.forward * 800f);
+
+            // 3. Two-Stage Torpedo Launch ([T] 1st press = Arm, 2nd press = Fire!)
+            // Position dd in torpedo range & broadside to Pola to verify clean 2-stage Arm -> Launch
+            dd.Kinematics.Position = pola.Kinematics.Position + new Vector3(-4200f, 0f, 0f);
+            dd.Kinematics.HeadingDeg = 0f; // Broadside (90 deg) to Pola at +X
+            dd.SyncLogicalTransform();
+            tm.SelectEnemyTarget(pola);
+            string stage1 = tm.TriggerOrLaunchPlayerTorpedoes();
+            bool torpArmOk = dd.TorpedoState == TorpedoTubeState.ArmedAiming && ballistics.ActiveTorpedoes.Count == 0;
+            string stage2 = tm.TriggerOrLaunchPlayerTorpedoes();
+            bool torpLaunchOk = dd.TorpedoState == TorpedoTubeState.Reloading && ballistics.ActiveTorpedoes.Count >= 4 && dd.TorpedoReloadSeconds > 30f;
+
+            // 4. Real-Time Friendly Escort Coordinated Fire (step 12s -> escorts fire automatically!)
             var friendlyShooters = new HashSet<string>();
             ballistics.OnSalvoComplete += (fb, shooter) =>
             {
                 if (shooter != null && shooter.Spec.faction == scen.factionA)
                     friendlyShooters.Add(shooter.Spec.shipId);
             };
-
-            var flagship = tm.PlayerShips[0];
-            flagship.CurrentOrder.fireAuthorized = true;
-            flagship.CurrentOrder.manuallyAimedOrFiredThisTurn = true;
-
-            // 2. Catapult Recon Plane & Smoke Screen check
-            float trueDist = Vector3.Distance(flagship.Kinematics.Position, tm.AiShips[0].Kinematics.Position);
-            float biasBeforeRecon = Mathf.Abs(flagship.GetObservedDistanceMeters(tm.AiShips[0]) - trueDist);
-            flagship.CurrentOrder.launchReconAuthorized = true;
-            var dd = tm.PlayerShips[tm.PlayerShips.Count - 1]; // Nubian
-            dd.CurrentOrder.deploySmokeAuthorized = true;
-
-            tm.ConfirmPlayerTurn();
-
-            float biasAfterRecon = Mathf.Abs(flagship.GetObservedDistanceMeters(tm.AiShips[0]) - trueDist);
-            bool reconOk = tm.ActiveReconPlanes.Count >= 1 && tm.IsTargetAerialSpottedFor(scen.factionA, tm.AiShips[0]) && biasAfterRecon <= biasBeforeRecon * 0.45f + 5f;
-            bool smokeOk = tm.ActiveSmokeZones.Count >= 1 && tm.IsLineScreenedBySmoke(dd.Kinematics.Position - Vector3.forward * 800f, dd.Kinematics.Position + Vector3.forward * 800f);
-
-            int ticks = 0;
-            while (tm.CurrentPhase == TurnPhase.PlayerActionPlayback && ticks < 2000)
-            {
-                tm.StepFixedSimulation(tm.FixedSimStep);
-                ticks++;
-            }
+            for (int t = 0; t < 480; t++) tm.StepFixedSimulation(tm.FixedSimStep); // 24s sim time
             bool escortAssistOk = friendlyShooters.Count >= 2;
 
-            // 3. Torpedo Launch & Direct Impact Flooding check
-            ballistics.LaunchTorpedoSpread(dd, 90f, 4, 9000f);
-            bool torpSpawnOk = ballistics.ActiveTorpedoes.Count == 4;
+            // 5. Torpedo Flooding & Evasion Break
             var torpVictim = new DamageModel(HistoricalDatabase.CreateGiulioCesare());
-            var torpRes = torpVictim.ApplyTorpedoImpact(dd.Spec, new Vector3(0f, 0f, 0f), new DeterministicRng(777));
+            var torpRes = torpVictim.ApplyTorpedoImpact(dd.Spec, Vector3.zero, new DeterministicRng(777));
             bool torpFloodOk = torpRes.CausedFlooding && torpVictim.FloodingSeverity >= 0.20f && torpRes.CrewLost >= 150;
 
-            // 4. High Evasion Solution Break check
             var enemyBB = tm.AiShips[0];
             enemyBB.UpdateFireControlSolution(flagship.Spec.shipId, tm.Rng);
-            float solBefore = enemyBB.FireControlSolution;
-            // Force a higher starting solution to verify drop
             enemyBB.ApplyReconSpottingBonus(flagship.Spec.shipId, tm.Rng);
             float solHigh = enemyBB.FireControlSolution;
             enemyBB.DegradeSolutionFromTargetManeuver(0.88f, tm.Rng);
             bool evasionBreakOk = (solHigh - enemyBB.FireControlSolution) >= 0.20f;
 
-            sb.AppendLine($"  EscortAssistFire={escortAssistOk} (FriendlyShooters={friendlyShooters.Count}/{tm.PlayerShips.Count}), ReconSpot={reconOk} (Bias {biasBeforeRecon:0}m->{biasAfterRecon:0}m), SmokeScreen={smokeOk}, TorpedoSpawn={torpSpawnOk}, TorpedoFlood={torpFloodOk} (Flood={torpVictim.FloodingSeverity * 100f:0}%), EvasionBreak={evasionBreakOk} (Sol {solHigh:0.00}->{enemyBB.FireControlSolution:0.00})");
+            sb.AppendLine($"  RealtimeReloadGate={reloadGateOk}, ShellFollowStrictLock={shellFollowLockOk} (Locked={camRig.ShellFollowTargetShip?.Spec.shipId}), TwoStageTorpArm={torpArmOk} ({stage1}), TwoStageTorpFire={torpLaunchOk} ({stage2}, Active={ballistics.ActiveTorpedoes.Count}), EscortAssistFire={escortAssistOk} (Shooters={friendlyShooters.Count}), ReconSpot={reconOk}, SmokeScreen={smokeOk}, TorpedoFlood={torpFloodOk}, EvasionBreak={evasionBreakOk}");
 
             UnityEngine.Object.DestroyImmediate(root);
-            return escortAssistOk && reconOk && smokeOk && torpSpawnOk && torpFloodOk && evasionBreakOk;
+            return reloadGateOk && shellFollowLockOk && torpArmOk && torpLaunchOk && escortAssistOk && reconOk && smokeOk && torpFloodOk && evasionBreakOk;
         }
 
         private static void EnsureFolders()

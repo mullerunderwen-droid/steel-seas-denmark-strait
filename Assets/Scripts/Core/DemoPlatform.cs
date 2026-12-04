@@ -6,7 +6,7 @@ namespace SteelSeas.Core
 {
     public static class DemoPlatform
     {
-        public const string Version = "1.1.1";
+        public const string Version = "1.2.0";
         public const string GameTitleEN = "ATLANTIC FLEET";
         public const string GameTitleCN = "大西洋舰队";
         private static readonly bool Preview = Array.IndexOf(System.Environment.GetCommandLineArgs(), "-mobile-preview") >= 0;

@@ -46,12 +46,19 @@ namespace SteelSeas.Simulation
         public float OpticalErrorMultiplier = 1.0f;
         public SalvoFeedback LastSalvoFeedback;
 
-        // v1.1.0 Torpedo, Recon Plane & Smoke Screen runtime counters
+        // v1.1.0/v1.2.0 Torpedo, Recon Plane & Smoke Screen runtime counters
         public int TorpedoSalvosRemaining;
         public int TorpedoCooldownRounds;
+        public TorpedoTubeState TorpedoState = TorpedoTubeState.Unarmed;
+        public float TorpedoReloadSeconds;
         public int ReconPlanesRemaining;
         public int SmokeChargesRemaining;
         public float CurrentEvasionFactor { get; private set; }
+
+        private LineRenderer _torpAimConeLine;
+        private float _evasionSampleTimer;
+        private float _rollingRefHeading;
+        private float _rollingRefSpeedMps;
 
         // Per-target imperfect optical rangefinder baseline (shared rule for Player & AI!)
         private readonly Dictionary<string, TargetSpottingBaseline> _spottingByTarget = new Dictionary<string, TargetSpottingBaseline>();
@@ -72,9 +79,14 @@ namespace SteelSeas.Simulation
             _spottingByTarget.Clear();
             TorpedoSalvosRemaining = spec.maxTorpedoSalvos;
             TorpedoCooldownRounds = 0;
+            TorpedoState = TorpedoTubeState.Unarmed;
+            TorpedoReloadSeconds = 0f;
             ReconPlanesRemaining = spec.reconPlaneCount;
             SmokeChargesRemaining = spec.smokeScreenCharges;
             CurrentEvasionFactor = 0f;
+            _evasionSampleTimer = 0f;
+            _rollingRefHeading = startHeadingDeg;
+            _rollingRefSpeedMps = spec.maxSpeedKnots * HistoricalDatabase.KnotsToMps * NavalPhysics.ThrottleStepToSpeedFraction(initialThrottle);
 
             Kinematics = new NavalPhysics.ShipKinematicState
             {
@@ -168,20 +180,27 @@ namespace SteelSeas.Simulation
 
         public bool CanLaunchTorpedoesAt(ShipController target, out float interceptBearingDeg, out string reasonCN)
         {
+            return CheckTorpedoLaunchReady(target, out interceptBearingDeg, out _, out _, out reasonCN);
+        }
+
+        public bool CheckTorpedoLaunchReady(ShipController target, out float interceptBearingDeg, out bool inArc, out bool inRange, out string reasonCN)
+        {
             interceptBearingDeg = Kinematics.HeadingDeg;
+            inArc = false;
+            inRange = false;
             if (Spec.torpedoTubesPerBroadside <= 0) { reasonCN = "无鱼雷管"; return false; }
             if (TorpedoSalvosRemaining <= 0) { reasonCN = "鱼雷已耗尽"; return false; }
-            if (TorpedoCooldownRounds > 0) { reasonCN = $"鱼雷装填({TorpedoCooldownRounds}轮)"; return false; }
+            if (TorpedoReloadSeconds > 0.05f || TorpedoCooldownRounds > 0)
+            {
+                reasonCN = $"鱼雷装填({Mathf.CeilToInt(Mathf.Max(TorpedoReloadSeconds, TorpedoCooldownRounds * 15f))}s)";
+                return false;
+            }
             if (target == null || !target.IsAlive) { reasonCN = "无锁定目标"; return false; }
 
             Vector3 toTgt = target.Kinematics.Position - Kinematics.Position;
             toTgt.y = 0f;
             float dist = toTgt.magnitude;
-            if (dist > Spec.torpedoRangeMeters * 1.15f)
-            {
-                reasonCN = $"超鱼雷射程({dist / 1000f:0.1}/{Spec.torpedoRangeMeters / 1000f:0.1}km)";
-                return false;
-            }
+            inRange = dist <= Spec.torpedoRangeMeters * 1.15f;
 
             // Compute mechanical torpedo data computer (TDC) intercept bearing (torpSpeed = 58 m/s)
             float torpSpeed = 58f;
@@ -190,17 +209,76 @@ namespace SteelSeas.Simulation
             Vector3 interceptPt = target.Kinematics.Position + tgtVel * (estT * 0.88f);
             Vector3 toIntercept = interceptPt - Kinematics.Position;
             toIntercept.y = 0f;
-            interceptBearingDeg = NavalPhysics.DirectionToHeadingDeg(toIntercept);
+            interceptBearingDeg = (NavalPhysics.DirectionToHeadingDeg(toIntercept) + CurrentOrder.aimBearingOffsetDeg * 0.5f + 360f) % 360f;
 
             // Check broadside torpedo tube firing sector (25..155 deg Port or Starboard)
             float relDeg = Mathf.Abs(Mathf.DeltaAngle(Kinematics.HeadingDeg, interceptBearingDeg));
-            if (relDeg < 25f || relDeg > 155f)
+            inArc = relDeg >= 25f && relDeg <= 155f;
+
+            if (!inRange)
             {
-                reasonCN = "需转舷对敌(25°~155°)";
+                reasonCN = $"超鱼雷射程({dist / 1000f:0.1}/{Spec.torpedoRangeMeters / 1000f:0.1}km)";
+                return false;
+            }
+            if (!inArc)
+            {
+                reasonCN = $"需转舷对敌(当前{relDeg:0}°，需25°~155°)";
                 return false;
             }
             reasonCN = "就绪";
             return true;
+        }
+
+        public void UpdateTorpedoAimConeVisual(bool isSelectedPlayerShip, ShipController target)
+        {
+            bool show = isSelectedPlayerShip && IsAlive && TorpedoState == TorpedoTubeState.ArmedAiming && target != null && target.IsAlive;
+            if (!show)
+            {
+                if (_torpAimConeLine != null && _torpAimConeLine.enabled)
+                    _torpAimConeLine.enabled = false;
+                return;
+            }
+
+            if (_torpAimConeLine == null)
+            {
+                var go = new GameObject("TorpedoAimCone");
+                go.transform.SetParent(transform, false);
+                _torpAimConeLine = go.AddComponent<LineRenderer>();
+                _torpAimConeLine.useWorldSpace = true;
+                _torpAimConeLine.positionCount = 5;
+                _torpAimConeLine.startWidth = 6.5f;
+                _torpAimConeLine.endWidth = 10f;
+                Shader sh = Shader.Find("Universal Render Pipeline/Unlit") ?? Shader.Find("Sprites/Default");
+                _torpAimConeLine.material = new Material(sh);
+                _torpAimConeLine.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                _torpAimConeLine.receiveShadows = false;
+            }
+
+            CheckTorpedoLaunchReady(target, out float brg, out bool inArc, out bool inRange, out _);
+            CurrentOrder.torpedoAimBearingDeg = brg;
+
+            float dist = Vector3.Distance(Kinematics.Position, target.Kinematics.Position);
+            float coneLen = Mathf.Clamp(Mathf.Min(dist * 1.05f, Spec.torpedoRangeMeters), 600f, Spec.torpedoRangeMeters);
+            float halfSpread = Mathf.Max(4.5f, (Spec.torpedoTubesPerBroadside - 1) * 1.9f);
+
+            Vector3 origin = Kinematics.Position + Vector3.up * 1.6f;
+            Vector3 leftEnd = origin + NavalPhysics.HeadingToDirection((brg - halfSpread + 360f) % 360f) * coneLen;
+            Vector3 midEnd = origin + NavalPhysics.HeadingToDirection(brg) * coneLen;
+            Vector3 rightEnd = origin + NavalPhysics.HeadingToDirection((brg + halfSpread) % 360f) * coneLen;
+
+            _torpAimConeLine.enabled = true;
+            _torpAimConeLine.SetPosition(0, origin);
+            _torpAimConeLine.SetPosition(1, leftEnd);
+            _torpAimConeLine.SetPosition(2, midEnd);
+            _torpAimConeLine.SetPosition(3, rightEnd);
+            _torpAimConeLine.SetPosition(4, origin);
+
+            Color col = (inArc && inRange)
+                ? new Color(0.18f, 0.96f, 1.0f, 0.78f)
+                : new Color(1.0f, 0.45f, 0.16f, 0.78f);
+            _torpAimConeLine.startColor = col;
+            _torpAimConeLine.endColor = col;
+            if (_torpAimConeLine.material != null) _torpAimConeLine.material.color = col;
         }
 
         /// <summary>
@@ -262,6 +340,17 @@ namespace SteelSeas.Simulation
         {
             Damage.StepOverTime(dtSim);
 
+            if (CurrentOrder.manualHelmHoldTimer > 0f)
+                CurrentOrder.manualHelmHoldTimer = Mathf.Max(0f, CurrentOrder.manualHelmHoldTimer - dtSim);
+
+            if (TorpedoReloadSeconds > 0f)
+            {
+                TorpedoReloadSeconds = Mathf.Max(0f, TorpedoReloadSeconds - dtSim);
+                TorpedoCooldownRounds = Mathf.CeilToInt(TorpedoReloadSeconds / 15f);
+                if (TorpedoReloadSeconds <= 0.05f && TorpedoState == TorpedoTubeState.Reloading)
+                    TorpedoState = TorpedoTubeState.Unarmed;
+            }
+
             Kinematics = NavalPhysics.StepShipKinematics(
                 Kinematics,
                 Spec,
@@ -274,6 +363,21 @@ namespace SteelSeas.Simulation
                 Damage.JammedRudderTurnRateDegSec
             );
             SyncLogicalTransform();
+
+            // Rolling real-time evasive maneuver sampling (every 4s window)
+            _evasionSampleTimer += dtSim;
+            if (_evasionSampleTimer >= 4.0f)
+            {
+                _evasionSampleTimer = 0f;
+                float dSpdKn = Mathf.Abs(Kinematics.SpeedMps - _rollingRefSpeedMps) / HistoricalDatabase.KnotsToMps;
+                float dHdg = Mathf.Abs(Mathf.DeltaAngle(_rollingRefHeading, Kinematics.HeadingDeg));
+                float agility = Spec.shipClassCN == "驱逐舰" ? 1.45f : (Spec.shipClassCN == "轻巡洋舰" ? 1.25f : (Spec.shipClassCN == "重巡洋舰" ? 1.10f : 1.0f));
+                float score = Mathf.Clamp01(((dSpdKn / 6.5f) * 0.68f + (dHdg / 18.0f) * 0.85f) * agility);
+                LastManeuverEvasionScore = score;
+                CurrentEvasionFactor = Mathf.Max(score, CurrentEvasionFactor * 0.62f);
+                _rollingRefHeading = Kinematics.HeadingDeg;
+                _rollingRefSpeedMps = Kinematics.SpeedMps;
+            }
 
             for (int i = 0; i < Turrets.Length; i++)
             {

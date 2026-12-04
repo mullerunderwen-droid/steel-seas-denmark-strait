@@ -31,7 +31,15 @@ namespace SteelSeas.Data
         PlayerActionPlayback = 1,
         AIPlanning = 2,
         AIActionPlayback = 3,
-        BattleEnded = 4
+        BattleEnded = 4,
+        RealtimeCombat = 5
+    }
+
+    public enum TorpedoTubeState
+    {
+        Unarmed = 0,
+        ArmedAiming = 1,
+        Reloading = 2
     }
 
     public enum ModuleType
@@ -185,6 +193,7 @@ namespace SteelSeas.Data
         public bool deploySmokeAuthorized;
         public bool manuallyAimedOrFiredThisTurn;
         public bool manuallySteeredThisTurn;
+        public float manualHelmHoldTimer;
     }
 
     [Serializable]

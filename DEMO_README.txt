@@ -1,22 +1,40 @@
-Atlantic Fleet（大西洋舰队）v1.1.1 — 双端演示版说明
-====================================================
+# Atlantic Fleet（大西洋舰队）v1.2.0
 
-1. 运行方式
-   - Windows x64: 运行 Builds\Windows\AtlanticFleet.exe（或解压 AtlanticFleet_v1.1.1_Win64.zip）
-   - Android ARM64: 安装 AtlanticFleet_v1.1.1_Android_arm64.apk（Android 8.0 / API 26 及以上，ARM64）
+Unity 6 6000.0.85f2 / URP 17.0.4 实时海战演示版，支持 Windows x64 与 Android ARM64（Android 8.0+）。包含五场历史战役、35 艘舰艇与 27 套舰型。
 
-2. v1.1.0 新增内容
-   - 五大历史非对称与大舰队战役（双边独立难度评级）：
-     [1] 拉普拉塔河口追击战 (1v3: 德★3 vs 英★1)
-     [2] 卡拉布里亚地中海大会战 (4v5 九舰: 英★2 vs 意★3)
-     [3] 丹麦海峡截击战 (2v4: 德★4 vs 英★2)
-     [4] 卡萨布兰卡大海战 (4v5 九舰: 美★2 vs 法★5)
-     [5] 北角极夜围歼战 (3v5 八舰: 德★5 vs 英★2)
-   - 共 35 艘历史名舰 / 27 套独立 Blender 4.2 舰型建模与 1024x1024 PBR 贴图
-   - 533mm 鱼雷扇面 [T]、弹射水上侦察机 [R]、烟幕掩护 [G]
-   - 高收益规避机动（Q/E ±30° 满舵急转，敌散布 +52%~+85%，打破敌舰跨射锁定）
-   - 友舰协同齐射与护航（默认开启，HUD 可随时开关）
+## v1.2.0 更新
 
-3. 基础按键
-   Shift 开镜 | 1~5 切舰 | Tab 切目标 | W/S 加减速 | A/D ±15° | Q/E ±30° 满舵
-   T 鱼雷 | R 侦察机 | G 烟幕 | 左键授权开火 | Enter 确认本轮 | Esc 暂停
+- 实时航行、射击与炮塔独立装填；HUD 显示战时、装填倒计时及时间倍速。
+- 两段式鱼雷：第一次按 T 旋出鱼雷管并显示海面瞄准扇面，第二次按 T 发射；Ctrl+T 取消装定。
+- 炮弹追踪绑定所选齐射，防止密集编队中切换到其他舰艇的炮弹。
+- AI 每份水花校射反馈只消费一次，避免实时循环重复修正。
+- 更新桌面与触屏 HUD，保留五大非对称战役、侦察机、烟幕、友舰协同与结算界面修复。
+
+## 下载与运行
+
+[下载 v1.2.0](https://github.com/mullerunderwen-droid/steel-seas-denmark-strait/releases/tag/v1.2.0)
+
+- Windows：解压 AtlanticFleet_v1.2.0_Win64.zip，运行 AtlanticFleet.exe，保持数据文件夹与程序同目录。
+- Android：安装 AtlanticFleet_v1.2.0_Android_arm64.apk。包名 com.atlanticfleet.naval，versionCode 1200，minSdk 26，targetSdk 36，arm64-v8a；使用 Android Debug 开发签名，APK v2 签名验证通过。
+- SHA256SUMS.txt 提供安装包校验值。
+
+## 操作
+
+- Shift 开关望远镜；鼠标瞄准；按住 Alt 显示光标操作按钮。
+- 1–5 切换友舰，Tab 切换目标；W/S 调速，A/D 转向，Q/E 满舵规避。
+- 方向键修正射距与提前角，Ctrl 精调；左键或 Space 立即开炮（追踪时 Space 用于跳过）。
+- T 装定/发射鱼雷，Ctrl+T 取消；R 弹射侦察机，G 烟幕，F 损管，X 时间倍速，V 追踪最近齐射。
+- Esc 暂停，F11 全屏；战斗结束后 R 重开、Esc 返回主菜单。
+- Android 横屏：拖动观察/瞄准、双指缩放，使用屏幕上的航行、射击与战术按钮。
+
+## 验证
+
+- Unity 全量验证：双阵营模拟、五场战役、装甲与乘员模块、实时装填门控、鱼雷装定/发射、追踪锁定、友舰协同、侦察/烟幕/规避通过，详见 VerificationReport_12Rounds.txt。
+- Windows 桌面与 -mobile-preview 触屏模式的 -scope-regression 均通过，包含结算界面点击与鼠标释放。
+- Android ARM64 APK 构建成功且签名、版本和架构已核验；未在实体 Android 设备上运行。
+
+## 构建
+
+使用 Unity 6000.0.85f2 打开项目。Tools/Build-Demos.ps1 接收 -UnityExe 与 -AndroidTools；Android 工具目录包含 OpenJDK、SDK 与 NDK。入口为 SteelSeas.EditorTools.FinalDemoBuilder.BuildWindowsDemo / BuildAndroidDemo。
+
+

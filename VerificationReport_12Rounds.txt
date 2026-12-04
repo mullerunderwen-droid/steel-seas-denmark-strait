@@ -5,30 +5,30 @@
 
 --- Testing Player Faction: German (Denmark Strait 12-Round) ---
   Turret Arc Check: bowValid=True, bowAftBlocked=True, aftBowBlocked=True
-  Completed Rounds: 7 (Phase=BattleEnded, SimTime=330.1s)
+  Completed Rounds: 11 (Phase=RealtimeCombat, SimTime=240.0s)
   Round-1 Uncalibrated Player Hits: 0 (expected 0 — proves NO auto-aim!)
-  Bismarck Distance Traveled: 1919.7m | Salvos Resolved: 29 | Total Calibrated Hits: 38
-    - Bismarck: Crew=460/2092 (22.0%), Fires=2, Flood=25%, Steer=Operational, Prop=Operational, Sunk=True (乘员伤亡过重 (1632/2092 无法战斗)，弃舰沉没)
-    - PrinzEugen: Crew=25/1382 (1.8%), Fires=0, Flood=3%, Steer=Operational, Prop=Operational, Sunk=True (前主炮/前弹药舱弹药库殉爆！舰体折断沉没)
-    - Hood: Crew=1091/1418 (76.9%), Fires=0, Flood=0%, Steer=Operational, Prop=Operational, Sunk=False ()
-    - PrinceOfWales: Crew=1560/1560 (100.0%), Fires=0, Flood=0%, Steer=Operational, Prop=Operational, Sunk=False ()
+  Bismarck Distance Traveled: 2014.7m | Salvos Resolved: 47 | Total Calibrated Hits: 84
+    - Bismarck: Crew=600/2092 (28.7%), Fires=0, Flood=1%, Steer=Operational, Prop=Operational, Sunk=False ()
+    - PrinzEugen: Crew=1382/1382 (100.0%), Fires=0, Flood=0%, Steer=Operational, Prop=Operational, Sunk=False ()
+    - Hood: Crew=21/1418 (1.5%), Fires=1, Flood=4%, Steer=Operational, Prop=Operational, Sunk=True (前主炮/前弹药舱弹药库殉爆！舰体折断沉没)
+    - PrinceOfWales: Crew=1263/1560 (81.0%), Fires=0, Flood=4%, Steer=Operational, Prop=Damaged, Sunk=False ()
 
 --- Testing Player Faction: British (Denmark Strait 12-Round) ---
   Turret Arc Check: bowValid=True, bowAftBlocked=True, aftBowBlocked=True
-  Completed Rounds: 10 (Phase=BattleEnded, SimTime=473.6s)
+  Completed Rounds: 11 (Phase=RealtimeCombat, SimTime=240.0s)
   Round-1 Uncalibrated Player Hits: 0 (expected 0 — proves NO auto-aim!)
-  Bismarck Distance Traveled: 2324.8m | Salvos Resolved: 36 | Total Calibrated Hits: 83
-    - Bismarck: Crew=450/2092 (21.5%), Fires=1, Flood=7%, Steer=Damaged, Prop=Operational, Sunk=True (乘员伤亡过重 (1642/2092 无法战斗)，弃舰沉没)
-    - PrinzEugen: Crew=304/1382 (22.0%), Fires=1, Flood=0%, Steer=Operational, Prop=Damaged, Sunk=True (乘员伤亡过重 (1078/1382 无法战斗)，弃舰沉没)
-    - Hood: Crew=350/1418 (24.7%), Fires=1, Flood=0%, Steer=Operational, Prop=Operational, Sunk=False ()
+  Bismarck Distance Traveled: 1094.7m | Salvos Resolved: 37 | Total Calibrated Hits: 83
+    - Bismarck: Crew=401/2092 (19.2%), Fires=1, Flood=12%, Steer=Damaged, Prop=Destroyed, Sunk=True (乘员伤亡过重 (1691/2092 无法战斗)，弃舰沉没)
+    - PrinzEugen: Crew=817/1382 (59.1%), Fires=0, Flood=16%, Steer=Operational, Prop=Operational, Sunk=False ()
+    - Hood: Crew=594/1418 (41.9%), Fires=0, Flood=0%, Steer=Operational, Prop=Operational, Sunk=False ()
     - PrinceOfWales: Crew=1560/1560 (100.0%), Fires=0, Flood=0%, Steer=Operational, Prop=Operational, Sunk=False ()
 
 --- Testing All 5 Atlantic Fleet Asymmetric Large-Fleet Scenarios (5 Nations, 35 Ships) ---
-  Stage 1 [RiverPlate_1939] (1 vs 3 经典非对称破交 | ★★★☆☆ 孤舰突围 vs ★☆☆☆☆ 三舰围猎): Ships=4, Factions=German vs British, Rounds=4, Salvos=16 => PASS
-  Stage 2 [Calabria_1940] (4 vs 5 九舰主力大会战 | ★★☆☆☆ 双战列稳推 vs ★★★☆☆ 机动雷炮协同): Ships=9, Factions=British vs Italian, Rounds=4, Salvos=36 => PASS
-  Stage 3 [DenmarkStrait_1941] (2 vs 4 非对称突防截击 | ★★★★☆ 寡敌众突围 vs ★★☆☆☆ 四舰合围): Ships=6, Factions=German vs British, Rounds=4, Salvos=24 => PASS
-  Stage 4 [Casablanca_1942] (4 vs 5 九舰重炮与超级驱逐雷击战 | ★★☆☆☆ 巨炮舰队 vs ★★★★★ 绝境雷击反击): Ships=9, Factions=American vs French, Rounds=4, Salvos=36 => PASS
-  Stage 5 [NorthCape_1943] (3 vs 5 八舰极夜铁钳围歼 | ★★★★★ 极夜绝境 vs ★★☆☆☆ 铁钳围歼): Ships=8, Factions=German vs British, Rounds=4, Salvos=32 => PASS
+  Stage 1 [RiverPlate_1939] (1 vs 3 经典非对称破交 | ★★★☆☆ 孤舰突围 vs ★☆☆☆☆ 三舰围猎): Ships=4, Factions=German vs British, SimTime=67s, Salvos=17 => PASS
+  Stage 2 [Calabria_1940] (4 vs 5 九舰主力大会战 | ★★☆☆☆ 双战列稳推 vs ★★★☆☆ 机动雷炮协同): Ships=9, Factions=British vs Italian, SimTime=75s, Salvos=51 => PASS
+  Stage 3 [DenmarkStrait_1941] (2 vs 4 非对称突防截击 | ★★★★☆ 寡敌众突围 vs ★★☆☆☆ 四舰合围): Ships=6, Factions=German vs British, SimTime=75s, Salvos=29 => PASS
+  Stage 4 [Casablanca_1942] (4 vs 5 九舰重炮与超级驱逐雷击战 | ★★☆☆☆ 巨炮舰队 vs ★★★★★ 绝境雷击反击): Ships=9, Factions=American vs French, SimTime=75s, Salvos=51 => PASS
+  Stage 5 [NorthCape_1943] (3 vs 5 八舰极夜铁钳围歼 | ★★★★★ 极夜绝境 vs ★★☆☆☆ 铁钳围歼): Ships=8, Factions=German vs British, SimTime=75s, Salvos=49 => PASS
 
 --- Testing v1.1.0 Tactical Systems (Escort Coordinated Fire, Torpedoes, Recon, Smoke, Evasion) ---
-  EscortAssistFire=True (FriendlyShooters=4/4), ReconSpot=True (Bias 1093m->382m), SmokeScreen=True, TorpedoSpawn=True, TorpedoFlood=True (Flood=24%), EvasionBreak=True (Sol 0.56->0.24)
+  RealtimeReloadGate=True, ShellFollowStrictLock=True (Locked=), TwoStageTorpArm=True (已装定), TwoStageTorpFire=True (已发射, Active=12), EscortAssistFire=True (Shooters=3), ReconSpot=True, SmokeScreen=True, TorpedoFlood=True, EvasionBreak=True

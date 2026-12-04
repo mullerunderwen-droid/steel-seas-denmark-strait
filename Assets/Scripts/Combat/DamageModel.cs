@@ -74,8 +74,11 @@ namespace SteelSeas.Combat
         public float FloodingSeverity { get; private set; }  // 0..1 (progressively slows, lists, and sinks)
 
         // Damage Control Party (DCP)
-        public int DcpCooldownRounds { get; private set; }   // 0 = Ready
-        public bool DcpActiveThisTurn { get; private set; }  // Tradeoff: -15% reload speed during active DCP turn
+        public int DcpCooldownRounds { get; private set; }     // Legacy rounded display
+        public float DcpCooldownSeconds { get; private set; }  // Real-time cooldown seconds (0 = Ready)
+        private float _dcpActiveSeconds;
+        private float _periodicTickAccum;
+        public bool DcpActiveThisTurn { get; private set; }    // Tradeoff: -15% reload speed during active DCP work
 
         // Visual buoyancy / sinking state
         public bool IsSunk { get; private set; }
@@ -203,7 +206,7 @@ namespace SteelSeas.Combat
             return pen;
         }
 
-        public bool CanActivateDamageControl => !IsSunk && DcpCooldownRounds <= 0 &&
+        public bool CanActivateDamageControl => !IsSunk && DcpCooldownSeconds <= 0.05f && DcpCooldownRounds <= 0 &&
             (ActiveFires > 0 || FloodingSeverity > 0.02f ||
              PropulsionState == ModuleHealthState.Damaged ||
              SteeringState != ModuleHealthState.Operational ||
@@ -212,7 +215,7 @@ namespace SteelSeas.Combat
 
         public void ActivateDamageControl(TurretController[] turrets)
         {
-            if (IsSunk || DcpCooldownRounds > 0) return;
+            if (IsSunk || DcpCooldownSeconds > 0.05f || DcpCooldownRounds > 0) return;
             float dcpEff = Mathf.Lerp(0.65f, 1.0f, GetCompartmentCrewRatio(ShipCompartment.DamageControlRes));
 
             ActiveFires = 0;
@@ -235,6 +238,8 @@ namespace SteelSeas.Combat
                         t.HealthState = ModuleHealthState.Operational;
             }
             DcpActiveThisTurn = true;
+            _dcpActiveSeconds = 18.0f;
+            DcpCooldownSeconds = 50.0f;
             DcpCooldownRounds = 3;
         }
 
@@ -381,6 +386,28 @@ namespace SteelSeas.Combat
 
         public void StepOverTime(float dtSim)
         {
+            if (DcpCooldownSeconds > 0f)
+            {
+                DcpCooldownSeconds = Mathf.Max(0f, DcpCooldownSeconds - dtSim);
+                DcpCooldownRounds = Mathf.CeilToInt(DcpCooldownSeconds / 18f);
+            }
+            if (_dcpActiveSeconds > 0f)
+            {
+                _dcpActiveSeconds = Mathf.Max(0f, _dcpActiveSeconds - dtSim);
+                DcpActiveThisTurn = _dcpActiveSeconds > 0f;
+            }
+            _periodicTickAccum += dtSim;
+            if (_periodicTickAccum >= 20.0f)
+            {
+                _periodicTickAccum -= 20.0f;
+                if (_steeringJamTurns > 0)
+                {
+                    _steeringJamTurns--;
+                    if (_steeringJamTurns <= 0 && SteeringState != ModuleHealthState.Destroyed)
+                        JammedRudderTurnRateDegSec = 0f;
+                }
+            }
+
             if (!IsSunk)
             {
                 if (ActiveFires > 0)

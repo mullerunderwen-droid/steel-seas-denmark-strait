@@ -103,6 +103,14 @@ namespace SteelSeas.Combat
             _heShellMat = new Material(unlit) { color = new Color(1.0f, 0.52f, 0.18f) };
         }
 
+        public bool HasAirborneSalvoFrom(ShipController shooter)
+        {
+            if (shooter == null) return false;
+            for (int i = 0; i < ActiveShells.Count; i++)
+                if (!ActiveShells[i].Finished && ActiveShells[i].Shooter == shooter) return true;
+            return false;
+        }
+
         public int FireSalvo(
             ShipController shooter,
             ShipController target,
@@ -111,8 +119,21 @@ namespace SteelSeas.Combat
             DeterministicRng rng,
             out List<Vector3> firedMuzzles)
         {
+            return FireSalvo(shooter, target, aimWorldPoint, roundNumber, rng, out firedMuzzles, out _);
+        }
+
+        public int FireSalvo(
+            ShipController shooter,
+            ShipController target,
+            Vector3 aimWorldPoint,
+            int roundNumber,
+            DeterministicRng rng,
+            out List<Vector3> firedMuzzles,
+            out ActiveShell centerTrackedShell)
+        {
             EnsureShellMaterials();
             firedMuzzles = new List<Vector3>();
+            centerTrackedShell = null;
 
             var readyTurrets = new List<TurretController>();
             foreach (var t in shooter.Turrets)
@@ -169,6 +190,7 @@ namespace SteelSeas.Combat
             Vector3 rightDir = Vector3.Cross(Vector3.up, losDir).normalized;
 
             int totalShells = 0;
+            var spawnedThisSalvo = new List<ActiveShell>();
             for (int ti = 0; ti < turretsToFire; ti++)
             {
                 var turret = readyTurrets[ti];
@@ -207,6 +229,7 @@ namespace SteelSeas.Combat
                     };
                     shell.VisualGo.transform.position = muzzle;
                     ActiveShells.Add(shell);
+                    spawnedThisSalvo.Add(shell);
                     totalShells++;
                 }
             }
@@ -215,6 +238,7 @@ namespace SteelSeas.Combat
             {
                 tracker.TotalShells = totalShells;
                 _trackers[salvoId] = tracker;
+                centerTrackedShell = spawnedThisSalvo[spawnedThisSalvo.Count / 2];
             }
             return totalShells;
         }
