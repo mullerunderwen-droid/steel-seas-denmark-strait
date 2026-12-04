@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using SteelSeas.Combat;
 using SteelSeas.Core;
 using SteelSeas.Data;
 using SteelSeas.Simulation;
@@ -16,6 +17,8 @@ namespace SteelSeas.AI
     public class TacticalAIController
     {
         private readonly Dictionary<string, string> _lastTargetByShip = new Dictionary<string, string>();
+        private readonly Dictionary<string, SalvoFeedback> _lastConsumedFeedbackByShip = new Dictionary<string, SalvoFeedback>();
+        private readonly HashSet<string> _initialLeadSeeded = new HashSet<string>();
         public float RangeNoiseMultiplier = 1.0f;
         public float BracketFactor = 0.72f;
 
@@ -24,7 +27,8 @@ namespace SteelSeas.AI
             List<ShipController> enemyShips,
             DeterministicRng rng,
             int currentRound = 1,
-            bool hasAirborneRecon = false)
+            bool hasAirborneRecon = false,
+            BallisticsEngine ballistics = null)
         {
             var aliveEnemies = new List<ShipController>();
             foreach (var e in enemyShips)
@@ -141,10 +145,11 @@ namespace SteelSeas.AI
                 // 6. Ammo selection & splash-spotting calibration
                 ConfigureAmmoAndFireControl(ship, chosenTarget, toTarget, dist, switchedTarget, rng);
 
-                // 7. Authorize fire if at least 1 turret is ready and in firing arc
+                // 7. Authorize fire if at least 1 turret is ready, in firing arc, and no ranging salvo is still airborne
                 Vector3 aimPt = ship.ComputeAimWorldPoint(chosenTarget, out _);
                 int readyTurrets = ship.GetReadyTurretCount(aimPt);
-                ship.CurrentOrder.fireAuthorized = readyTurrets > 0 && dist <= ship.Spec.maxRangeMeters;
+                bool waitForSplash = ballistics != null && ballistics.HasAirborneSalvoFrom(ship);
+                ship.CurrentOrder.fireAuthorized = !waitForSplash && readyTurrets > 0 && dist <= ship.Spec.maxRangeMeters;
 
                 string modeTag = ship.CurrentOrder.salvoMode == SalvoMode.HalfSalvo ? "半齐射校射" : "全齐射锁定";
                 string extra = "";
@@ -171,7 +176,8 @@ namespace SteelSeas.AI
             ShipController preferredTarget,
             List<ShipController> friendlyFleet,
             List<ShipController> enemyFleet,
-            DeterministicRng rng)
+            DeterministicRng rng,
+            BallisticsEngine ballistics = null)
         {
             if (escort == null || !escort.IsAlive || escort == flagship) return null;
 
@@ -204,8 +210,8 @@ namespace SteelSeas.AI
             float dist = toTarget.magnitude;
             float bearingToTarget = NavalPhysics.DirectionToHeadingDeg(toTarget);
 
-            // 1. Escort steering (only if player didn't manually steer this ship this turn)
-            if (!escort.CurrentOrder.manuallySteeredThisTurn)
+            // 1. Escort steering (respects recent manual player helm orders for 18s!)
+            if (!escort.CurrentOrder.manuallySteeredThisTurn && escort.CurrentOrder.manualHelmHoldTimer <= 0.05f)
             {
                 bool isDD = escort.Spec.shipClassCN == "驱逐舰";
                 float prefRange = isDD ? 7000f : (escort.Spec.caliberMm >= 280f ? 11800f : 10200f);
@@ -251,7 +257,8 @@ namespace SteelSeas.AI
 
                 Vector3 aimPt = escort.ComputeAimWorldPoint(chosenTarget, out _);
                 int readyTurrets = escort.GetReadyTurretCount(aimPt);
-                escort.CurrentOrder.fireAuthorized = readyTurrets > 0 && dist <= escort.Spec.maxRangeMeters;
+                bool waitForSplash = ballistics != null && ballistics.HasAirborneSalvoFrom(escort);
+                escort.CurrentOrder.fireAuthorized = !waitForSplash && readyTurrets > 0 && dist <= escort.Spec.maxRangeMeters;
 
                 if (!escort.CurrentOrder.launchTorpedoAuthorized &&
                     escort.CanLaunchTorpedoesAt(chosenTarget, out float torpBrg, out _))
@@ -287,21 +294,35 @@ namespace SteelSeas.AI
             var fb = ship.LastSalvoFeedback;
             bool hasValidFeedback = !switchedTarget && fb != null && fb.targetName == chosenTarget.Spec.displayNameCN;
 
+            if (switchedTarget)
+            {
+                _initialLeadSeeded.Remove(ship.Spec.shipId);
+                _lastConsumedFeedbackByShip.Remove(ship.Spec.shipId);
+            }
+
             if (!hasValidFeedback)
             {
-                Vector3 losDir = toTarget.sqrMagnitude > 1f ? toTarget.normalized : ship.transform.forward;
-                Vector3 rightDir = Vector3.Cross(Vector3.up, losDir).normalized;
-                Vector3 tgtVel = NavalPhysics.HeadingToDirection(chosenTarget.Kinematics.HeadingDeg) * chosenTarget.Kinematics.SpeedMps;
-                float roughCrossSpeed = Vector3.Dot(tgtVel, rightDir);
-                float roughFlightT = Mathf.Clamp(dist / 780f, 8f, 22f);
-                float roughLeadDeg = Mathf.Atan2(roughCrossSpeed * roughFlightT * rng.Range(0.25f, 0.65f), Mathf.Max(2000f, dist)) * Mathf.Rad2Deg;
+                // Seed initial rough lead only ONCE per target engagement (never overwrite every 2.2s real-time tick!)
+                if (!_initialLeadSeeded.Contains(ship.Spec.shipId))
+                {
+                    _initialLeadSeeded.Add(ship.Spec.shipId);
+                    Vector3 losDir = toTarget.sqrMagnitude > 1f ? toTarget.normalized : ship.transform.forward;
+                    Vector3 rightDir = Vector3.Cross(Vector3.up, losDir).normalized;
+                    Vector3 tgtVel = NavalPhysics.HeadingToDirection(chosenTarget.Kinematics.HeadingDeg) * chosenTarget.Kinematics.SpeedMps;
+                    float roughCrossSpeed = Vector3.Dot(tgtVel, rightDir);
+                    float roughFlightT = Mathf.Clamp(dist / 780f, 8f, 22f);
+                    float roughLeadDeg = Mathf.Atan2(roughCrossSpeed * roughFlightT * rng.Range(0.25f, 0.65f), Mathf.Max(2000f, dist)) * Mathf.Rad2Deg;
 
-                ship.CurrentOrder.rangeOffsetMeters = Mathf.Clamp(rng.NextGaussian() * 220f, -600f, 600f);
-                ship.CurrentOrder.aimBearingOffsetDeg = Mathf.Clamp(roughLeadDeg + rng.NextGaussian() * 0.65f, -10f, 10f);
-                ship.CurrentOrder.salvoMode = SalvoMode.HalfSalvo;
+                    ship.CurrentOrder.rangeOffsetMeters = Mathf.Clamp(rng.NextGaussian() * 220f, -600f, 600f);
+                    ship.CurrentOrder.aimBearingOffsetDeg = Mathf.Clamp(roughLeadDeg + rng.NextGaussian() * 0.65f, -10f, 10f);
+                    ship.CurrentOrder.salvoMode = SalvoMode.HalfSalvo;
+                }
             }
-            else
+            else if (!_lastConsumedFeedbackByShip.TryGetValue(ship.Spec.shipId, out var prevFb) || !ReferenceEquals(prevFb, fb))
             {
+                // Consume each splash-spotting report EXACTLY ONCE in real-time combat!
+                _lastConsumedFeedbackByShip[ship.Spec.shipId] = fb;
+
                 float rangeNoise = Mathf.Lerp(210f, 55f, ship.FireControlSolution) * Mathf.Clamp(RangeNoiseMultiplier, 0.4f, 1.8f);
                 float brgNoise = Mathf.Lerp(0.38f, 0.10f, ship.FireControlSolution) * Mathf.Clamp(RangeNoiseMultiplier, 0.4f, 1.8f);
                 float bf = Mathf.Clamp(BracketFactor, 0.40f, 0.92f);

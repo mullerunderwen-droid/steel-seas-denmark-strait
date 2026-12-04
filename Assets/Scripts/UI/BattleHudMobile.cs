@@ -49,19 +49,18 @@ namespace SteelSeas.UI
             MobileButton("MobileScope","开镜 / 收镜",496,-54,new Vector2(180,76),()=>_camRig.ToggleBinocularMode());
             MobileButton("MobileAmmo","弹药",684,-54,new Vector2(180,76),()=>{
                 var s=_tm.SelectedPlayerShip;
-                if(s!=null && _tm.CurrentPhase==TurnPhase.PlayerPlanning) s.CurrentOrder.ammoType=s.CurrentOrder.ammoType==AmmoType.AP?AmmoType.HE:AmmoType.AP;
+                if(s!=null && _tm.CurrentPhase!=TurnPhase.BattleEnded) s.CurrentOrder.ammoType=s.CurrentOrder.ammoType==AmmoType.AP?AmmoType.HE:AmmoType.AP;
             },out _btnAmmoLabel);
             MobileButton("MobileSalvo","齐射模式",872,-54,new Vector2(180,76),()=>{
                 var s=_tm.SelectedPlayerShip;
-                if(s!=null && _tm.CurrentPhase==TurnPhase.PlayerPlanning) s.CurrentOrder.salvoMode=s.CurrentOrder.salvoMode==SalvoMode.FullSalvo?SalvoMode.HalfSalvo:SalvoMode.FullSalvo;
+                if(s!=null && _tm.CurrentPhase!=TurnPhase.BattleEnded) s.CurrentOrder.salvoMode=s.CurrentOrder.salvoMode==SalvoMode.FullSalvo?SalvoMode.HalfSalvo:SalvoMode.FullSalvo;
             },out _btnSalvoLabel);
             _btnDcpBg=MobileButton("MobileDCP","损管",1060,-54,new Vector2(210,76),()=>{
-                var s=_tm.SelectedPlayerShip;
-                if(s!=null && _tm.CurrentPhase==TurnPhase.PlayerPlanning && s.Damage.CanActivateDamageControl) s.CurrentOrder.activateDamageControl=!s.CurrentOrder.activateDamageControl;
+                _tm.ActivatePlayerDamageControl();
             },out _btnDcpLabel);
             MobileButton("MobileZoomOut","缩小",1278,-54,new Vector2(110,76),()=>_camRig.ZoomMobile(-50));
             MobileButton("MobileZoomIn","放大",1396,-54,new Vector2(110,76),()=>_camRig.ZoomMobile(50));
-            _btnFireBg=MobileButton("MobileFire","授权开火",1514,-54,new Vector2(390,76),ToggleFireAuthorization,out _btnFireLabel);
+            _btnFireBg=MobileButton("MobileFire","▶ 主炮开火",1514,-54,new Vector2(390,76),ToggleFireAuthorization,out _btnFireLabel);
             MobileButton("MobilePort","左舵 -15°",12,-140,b,()=>AdjustHeading(-15));
             MobileButton("MobileStbd","右舵 +15°",160,-140,b,()=>AdjustHeading(15));
             MobileButton("MobileSlow","减速",308,-140,b,()=>AdjustThrottle(-1));
@@ -71,7 +70,8 @@ namespace SteelSeas.UI
             MobileButton("MobileAimLeft","提前角 -0.22°",980,-140,new Vector2(180,76),()=>AdjustBearingOffset(-0.22f));
             MobileButton("MobileAimRight","提前角 +0.22°",1168,-140,new Vector2(180,76),()=>AdjustBearingOffset(0.22f));
             MobileButton("MobileSkipCamera","返回本舰",1356,-140,new Vector2(150,76),()=>_camRig.CancelShellFollow());
-            _btnEndTurnBg=MobileButton("MobileConfirm","确认本轮命令",1514,-140,new Vector2(390,76),()=>{_camRig.SetBinocularMode(false);_tm.ConfirmPlayerTurn();});
+            _btnEndTurnBg=MobileButton("MobileConfirm","倍速: 1x",1514,-140,new Vector2(192,76),()=>{_tm.CycleTimeCompression();},out _btnSpeedLabel);
+            MobileButton("MobileFollow","追踪落点",1712,-140,new Vector2(192,76),()=>{_tm.FollowLatestPlayerShell();});
 
             // Compact non-overlapping Tactical Consumables & Escort Assist strip above right side of MobileOrders
             var tacStrip = CreatePanel("MobileTacticalStrip", _mobilePanel.transform, new Color(0.04f, 0.08f, 0.12f, 0.90f));
@@ -135,7 +135,12 @@ namespace SteelSeas.UI
             if(s==null) return;
             string fb = s.LastSalvoFeedback != null ? $" | 上轮:{s.LastSalvoFeedback.spottingAdviceCN}" : "";
             _mobileStatus.text=$"{s.Spec.displayNameCN} | 乘员 {s.Damage.ActiveCrew}/{s.Damage.TotalCrew} | {s.CurrentSpeedKnots:0}kn {s.Kinematics.HeadingDeg:000}°→{s.CurrentOrder.targetHeadingDeg:000}° | 修距 {s.CurrentOrder.rangeOffsetMeters:+0;-0;0}m 提前 {s.CurrentOrder.aimBearingOffsetDeg:+0.00;-0.00;0.00}°{fb}";
-            _btnFireLabel.text=s.CurrentOrder.fireAuthorized?"已授权 ✓ 再点取消":"授权开火";
+            var tgt = _tm.SelectedEnemyTarget;
+            Vector3? aimPt = tgt != null ? s.ComputeAimWorldPoint(tgt, out _) : (Vector3?)null;
+            int rdy = s.GetReadyTurretCount(aimPt);
+            float minRel = s.GetMinReloadRemaining();
+            _btnFireLabel.text = rdy > 0 ? $"▶ 主炮开火 ({rdy}/{s.Turrets.Length})" : (minRel > 0.05f ? $"装填中 {minRel:0.0}s" : "请转射界");
+            if (_btnSpeedLabel != null) _btnSpeedLabel.text = $"倍速: {_tm.CurrentTimeScaleLabel}";
         }
     }
 }

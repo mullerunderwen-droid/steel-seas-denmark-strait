@@ -48,21 +48,31 @@ IEnumerator Start() {
   GameObject.Find("MobileFire").GetComponent<Button>().onClick.Invoke();
   Debug.Log("MOBILE_REGRESSION PASS ship/target switches, touch aim, pause/resume, free cursor, safe area, font");
  } else typeof(BattleHudUI).GetMethod("ToggleFireAuthorization",BindingFlags.NonPublic|BindingFlags.Instance).Invoke(hud,null);
- if(!ship.CurrentOrder.fireAuthorized){Fail("authorization failed");yield break;}
- EventSystem.current.SetSelectedGameObject(GameObject.Find(DemoPlatform.TouchControls?"MobileFire":"BtnFire"));
- float bearing=ship.CurrentOrder.aimBearingOffsetDeg,range=ship.CurrentOrder.rangeOffsetMeters;
- if(DemoPlatform.TouchControls) GameObject.Find("MobileConfirm").GetComponent<Button>().onClick.Invoke();
- else {cam.SetBinocularMode(false); tm.ConfirmPlayerTurn();}
- if(tm.CurrentPhase!=TurnPhase.PlayerActionPlayback){Fail("confirmation failed");yield break;}
  float until=Time.realtimeSinceStartup+10;
  bool fired=false;
  while(Time.realtimeSinceStartup<until){
  foreach(var line in tm.BattleLog) if(line.Contains(ship.Spec.displayNameCN+" 向 ")) fired=true;
  if(fired) break; yield return null;
  }
- if(!fired){Fail("no player salvo");yield break;}
- if(ship.CurrentOrder.aimBearingOffsetDeg!=bearing || ship.CurrentOrder.rangeOffsetMeters!=range){Fail("aim changed after commit");yield break;}
- Debug.Log("SCOPE_REGRESSION PASS "+faction+" authorization, UI routing, commit, salvo, aim freeze");
+ if(!fired){Fail("no realtime player salvo");yield break;}
+ bool anyReloading = false;
+ foreach (var t in ship.Turrets) if (t.ReloadRemainingSeconds > 1f) anyReloading = true;
+ if(!anyReloading){Fail("turret reload did not start after realtime fire");yield break;}
+ // Verify 2-stage Torpedo Tube Arm -> Fire on torpedo-equipped ship (PrinzEugen / Norfolk)
+ foreach (var ps in tm.PlayerShips)
+ {
+     if (ps.Spec.torpedoTubesPerBroadside > 0 && ps.TorpedoSalvosRemaining > 0)
+     {
+         tm.SelectPlayerShip(tm.PlayerShips.IndexOf(ps));
+         yield return null;
+         string s1 = tm.TriggerOrLaunchPlayerTorpedoes();
+         if (ps.TorpedoState != TorpedoTubeState.ArmedAiming) { Fail("torpedo 1st press did not arm: " + s1); yield break; }
+         tm.CancelPlayerTorpedoArming();
+         if (ps.TorpedoState != TorpedoTubeState.Unarmed) { Fail("torpedo cancel failed"); yield break; }
+         break;
+     }
+ }
+ Debug.Log("SCOPE_REGRESSION PASS "+faction+" realtime fire, reload timer, 2-stage torpedo arm, UI routing");
  }
  // Multi-scenario & 5-nation campaign smoke check (Stage 1 solo Graf Spee + Stage 4 US vs France)
  foreach (var check in new[] { ("RiverPlate_1939", Faction.German), ("Casablanca_1942", Faction.American), ("Calabria_1940", Faction.Italian), ("NorthCape_1943", Faction.German) })

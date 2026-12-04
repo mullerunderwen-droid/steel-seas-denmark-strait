@@ -58,6 +58,7 @@ namespace SteelSeas.Core
             public ShipController Launcher;
             public ShipController TargetShip;
             public int RemainingRounds;
+            public float RemainingSeconds;
             public float OrbitAngleDeg;
             public GameObject VisualGo;
         }
@@ -68,11 +69,20 @@ namespace SteelSeas.Core
             public Vector3 Center;
             public float RadiusMeters;
             public int RemainingRounds;
+            public float RemainingSeconds;
             public GameObject VisualGo;
         }
 
         public readonly List<ActiveReconPlane> ActiveReconPlanes = new List<ActiveReconPlane>();
         public readonly List<SmokeScreenZone> ActiveSmokeZones = new List<SmokeScreenZone>();
+
+        // v1.2.0 Continuous Real-Time Combat Controls (No firing freeze!)
+        private static readonly float[] TimeScalePresets = { 1.35f, 2.70f, 4.50f };
+        private static readonly string[] TimeScaleLabels = { "1x", "2x", "3x" };
+        public int TimeCompressionIndex { get; private set; }
+        public string CurrentTimeScaleLabel => TimeScaleLabels[Mathf.Clamp(TimeCompressionIndex, 0, TimeScaleLabels.Length - 1)];
+        public float CurrentSimRate => TimeScalePresets[Mathf.Clamp(TimeCompressionIndex, 0, TimeScalePresets.Length - 1)];
+        public bool IsBattleActive => CurrentPhase != TurnPhase.BattleEnded;
 
         public ShipController SelectedPlayerShip { get; private set; }
         public ShipController SelectedEnemyTarget { get; private set; }
@@ -81,11 +91,10 @@ namespace SteelSeas.Core
         private readonly TacticalAIController _ai = new TacticalAIController();
 
         private float _simAccumulator;
-        private bool _salvoFiredThisPhase;
-        private bool _torpedoesFiredThisPhase;
-        private bool _anySalvoLaunchedThisPhase;
-        private float _postSplashSimTimer;
-        private bool _isPlayerPlayback;
+        private float _aiDecisionTimer;
+        private float _evasionBreakTimer;
+        private float _roundClockTimer;
+        private ActiveShell _lastPlayerTrackedShell;
         private bool _hasEnteredCombatIntense;
 
         public event Action OnStateChanged;
@@ -109,7 +118,14 @@ namespace SteelSeas.Core
             Rng = new DeterministicRng(randomSeed);
             CurrentRound = 1;
             TotalSimTime = 0f;
-            CurrentPhase = TurnPhase.PlayerPlanning;
+            PhaseSimElapsed = 0f;
+            _simAccumulator = 0f;
+            _aiDecisionTimer = 0.8f;
+            _evasionBreakTimer = 0f;
+            _roundClockTimer = 0f;
+            _lastPlayerTrackedShell = null;
+            TimeCompressionIndex = 0;
+            CurrentPhase = TurnPhase.RealtimeCombat;
             VictoryReasonCN = string.Empty;
             _hasEnteredCombatIntense = false;
 
@@ -237,48 +253,221 @@ namespace SteelSeas.Core
             return null;
         }
 
-        /// <summary>
-        /// Commits all player ship orders and begins the 20s synchronized playback phase.
-        /// When AutoFriendlyAssistFire is enabled, non-selected friendly escorts automatically
-        /// calibrate and open coordinated fire instead of remaining idle.
-        /// </summary>
-        public void ConfirmPlayerTurn()
+        public void CycleTimeCompression()
         {
-            if (CurrentPhase != TurnPhase.PlayerPlanning) return;
-
-            if (AutoFriendlyAssistFire)
-                CoordinateFriendlyEscorts();
-
-            foreach (var s in PlayerShips)
-            {
-                if (!s.IsAlive) continue;
-                if (s.CurrentOrder.activateDamageControl && s.Damage.CanActivateDamageControl)
-                {
-                    s.Damage.ActivateDamageControl(s.Turrets);
-                    s.CurrentOrder.activateDamageControl = false;
-                    AddLog($"{s.Spec.displayNameCN} 启动损管作业，扑灭火情并紧急抢修！");
-                }
-                ExecuteTacticalUtilityOrders(s, AiShips);
-            }
-
-            NavalAudioManager.Instance?.PlayTurnBell();
-            StartPlaybackPhase(isPlayerTurn: true);
+            TimeCompressionIndex = (TimeCompressionIndex + 1) % TimeScalePresets.Length;
+            AddLog($"[时间倍速] 切换为 {CurrentTimeScaleLabel} 实时航行速率。");
+            NavalAudioManager.Instance?.PlayUiClick();
+            OnStateChanged?.Invoke();
         }
 
-        private void CoordinateFriendlyEscorts()
+        /// <summary>
+        /// Immediately fires main battery guns on the selected player ship (or specified ship) in real time.
+        /// No turn stop or pause! Turrets enter individual reload countdowns immediately.
+        /// </summary>
+        public int FirePlayerShipMainGuns(ShipController ship = null)
         {
-            if (PlayerShips.Count <= 1) return;
-            var assistNotes = new List<string>();
-            foreach (var escort in PlayerShips)
+            if (CurrentPhase == TurnPhase.BattleEnded || Ballistics == null) return 0;
+            ship = ship ?? SelectedPlayerShip;
+            if (ship == null || !ship.IsAlive) return 0;
+
+            var target = (ship == SelectedPlayerShip ? SelectedEnemyTarget : FindShipById(ship.CurrentOrder.targetShipId))
+                ?? GetFirstAlive(AiShips);
+            if (target == null) return 0;
+
+            ship.CurrentOrder.targetShipId = target.Spec.shipId;
+            Vector3 aimPt = ship.ComputeAimWorldPoint(target, out _);
+            int readyTurrets = ship.GetReadyTurretCount(aimPt);
+            if (readyTurrets <= 0)
             {
-                if (escort == null || !escort.IsAlive || escort == SelectedPlayerShip) continue;
-                string note = _ai.PlanFriendlyEscortAssist(escort, SelectedPlayerShip, SelectedEnemyTarget, PlayerShips, AiShips, Rng);
-                if (!string.IsNullOrEmpty(note)) assistNotes.Add(note);
+                if (ship == SelectedPlayerShip)
+                {
+                    float minRel = ship.GetMinReloadRemaining();
+                    AddLog(minRel > 0.05f
+                        ? $"{ship.Spec.displayNameCN} 主炮正在装填中（剩余 {minRel:0.0}s）..."
+                        : $"{ship.Spec.displayNameCN} 当前无在射界内的可用主炮塔，请适当转向。");
+                }
+                return 0;
             }
-            if (assistNotes.Count > 0)
+
+            int fired = ExecuteSingleShipSalvo(ship, target, isSelectedPlayerDirectFire: ship == SelectedPlayerShip);
+            OnStateChanged?.Invoke();
+            return fired;
+        }
+
+        /// <summary>
+        /// Two-stage independent Torpedo Tube control ([T] or MobileTorp):
+        /// - 1st press: Arm & swing out torpedo tubes (ArmedAiming) + show live 3D ocean spread cone!
+        /// - 2nd press: Immediately fire 533mm torpedo spread into the sea and start 45s reload!
+        /// </summary>
+        public string TriggerOrLaunchPlayerTorpedoes()
+        {
+            if (CurrentPhase == TurnPhase.BattleEnded) return "战斗已结束";
+            var ship = SelectedPlayerShip;
+            if (ship == null || !ship.IsAlive) return "无操控舰";
+
+            if (ship.Spec.torpedoTubesPerBroadside <= 0 || ship.Spec.maxTorpedoSalvos <= 0)
             {
-                AddLog($"[友舰协同] {string.Join("；", assistNotes)}");
+                AddLog($"{ship.Spec.displayNameCN} 未装备鱼雷发射管。");
+                return "无鱼雷管";
             }
+            if (ship.TorpedoSalvosRemaining <= 0)
+            {
+                AddLog($"{ship.Spec.displayNameCN} 鱼雷已全部打空。");
+                return "鱼雷耗尽";
+            }
+            if (ship.TorpedoReloadSeconds > 0.05f)
+            {
+                AddLog($"{ship.Spec.displayNameCN} 鱼雷管正在再装填（剩余 {ship.TorpedoReloadSeconds:0}s）。");
+                return "鱼雷装填中";
+            }
+
+            var target = SelectedEnemyTarget ?? GetFirstAlive(AiShips);
+            if (ship.TorpedoState == TorpedoTubeState.Unarmed)
+            {
+                ship.TorpedoState = TorpedoTubeState.ArmedAiming;
+                ship.CheckTorpedoLaunchReady(target, out float brg, out bool inArc, out bool inRange, out string reason);
+                ship.CurrentOrder.torpedoAimBearingDeg = brg;
+                string readyHint = (inArc && inRange)
+                    ? "已在侧舷射界内，再按 [T] 立即发射！"
+                    : $"当前状态：{reason}（转入侧舷后按 [T] 发射）";
+                AddLog($"[鱼雷预装定] {ship.Spec.displayNameCN} 鱼雷发射管已旋出瞄准（方位 {Mathf.RoundToInt(brg):000}°）— {readyHint}");
+                NavalAudioManager.Instance?.PlayUiClick();
+                OnStateChanged?.Invoke();
+                return "已装定";
+            }
+
+            if (ship.TorpedoState == TorpedoTubeState.ArmedAiming)
+            {
+                if (!ship.CheckTorpedoLaunchReady(target, out float brg, out bool inArc, out bool inRange, out string reason))
+                {
+                    AddLog($"{ship.Spec.displayNameCN} 鱼雷暂无法发射：{reason}（保持预装定状态）");
+                    NavalAudioManager.Instance?.PlayUiClick();
+                    return reason;
+                }
+
+                ship.CurrentOrder.torpedoAimBearingDeg = brg;
+                LaunchShipTorpedoSpreadNow(ship, brg);
+                NavalAudioManager.Instance?.PlayTurnBell();
+                OnStateChanged?.Invoke();
+                return "已发射";
+            }
+
+            return "装填中";
+        }
+
+        public void CancelPlayerTorpedoArming()
+        {
+            var ship = SelectedPlayerShip;
+            if (ship != null && ship.TorpedoState == TorpedoTubeState.ArmedAiming)
+            {
+                ship.TorpedoState = TorpedoTubeState.Unarmed;
+                AddLog($"[鱼雷取消] {ship.Spec.displayNameCN} 鱼雷发射管已收回待命。");
+                NavalAudioManager.Instance?.PlayUiClick();
+                OnStateChanged?.Invoke();
+            }
+        }
+
+        public bool ActivatePlayerReconPlane()
+        {
+            if (CurrentPhase == TurnPhase.BattleEnded) return false;
+            var ship = SelectedPlayerShip;
+            if (ship == null || !ship.IsAlive) return false;
+            if (ship.ReconPlanesRemaining <= 0)
+            {
+                AddLog($"{ship.Spec.displayNameCN} 无可用弹射水上侦察机。");
+                return false;
+            }
+            ship.CurrentOrder.launchReconAuthorized = true;
+            ExecuteTacticalUtilityOrders(ship, AiShips);
+            NavalAudioManager.Instance?.PlayUiClick();
+            OnStateChanged?.Invoke();
+            return true;
+        }
+
+        public bool ActivatePlayerSmokeScreen()
+        {
+            if (CurrentPhase == TurnPhase.BattleEnded) return false;
+            var ship = SelectedPlayerShip;
+            if (ship == null || !ship.IsAlive) return false;
+            if (ship.SmokeChargesRemaining <= 0)
+            {
+                AddLog($"{ship.Spec.displayNameCN} 无可用发烟幕装置。");
+                return false;
+            }
+            ship.CurrentOrder.deploySmokeAuthorized = true;
+            ExecuteTacticalUtilityOrders(ship, AiShips);
+            NavalAudioManager.Instance?.PlayUiClick();
+            OnStateChanged?.Invoke();
+            return true;
+        }
+
+        public bool ActivatePlayerDamageControl()
+        {
+            if (CurrentPhase == TurnPhase.BattleEnded) return false;
+            var ship = SelectedPlayerShip;
+            if (ship == null || !ship.IsAlive || !ship.Damage.CanActivateDamageControl) return false;
+            ship.Damage.ActivateDamageControl(ship.Turrets);
+            ship.CurrentOrder.activateDamageControl = false;
+            AddLog($"{ship.Spec.displayNameCN} 立即启动损管作业，扑灭火情并紧急抢修（冷却 50s）！");
+            NavalAudioManager.Instance?.PlayUiClick();
+            OnStateChanged?.Invoke();
+            return true;
+        }
+
+        public bool FollowLatestPlayerShell()
+        {
+            if (CameraRig == null || CurrentPhase == TurnPhase.BattleEnded) return false;
+            if (CameraRig.IsShellFollowMode)
+            {
+                CameraRig.CancelShellFollow();
+                return true;
+            }
+            ActiveShell cand = (_lastPlayerTrackedShell != null && !_lastPlayerTrackedShell.Finished)
+                ? _lastPlayerTrackedShell
+                : null;
+            if (cand == null && Ballistics != null && SelectedPlayerShip != null)
+            {
+                for (int i = Ballistics.ActiveShells.Count - 1; i >= 0; i--)
+                {
+                    var sh = Ballistics.ActiveShells[i];
+                    if (!sh.Finished && sh.Shooter == SelectedPlayerShip) { cand = sh; break; }
+                }
+            }
+            if (cand != null)
+            {
+                CameraRig.BeginShellFollow(cand, forceIgnoreSetting: true);
+                return true;
+            }
+            AddLog("当前没有正在飞行的本舰主炮弹可追踪。");
+            return false;
+        }
+
+        /// <summary>Legacy compatibility entry — in real-time combat, fires guns if authorized.</summary>
+        public void ConfirmPlayerTurn()
+        {
+            if (CurrentPhase == TurnPhase.BattleEnded) return;
+            if (SelectedPlayerShip != null && SelectedPlayerShip.CurrentOrder.fireAuthorized)
+            {
+                SelectedPlayerShip.CurrentOrder.fireAuthorized = false;
+                FirePlayerShipMainGuns(SelectedPlayerShip);
+            }
+        }
+
+        private void LaunchShipTorpedoSpreadNow(ShipController ship, float bearingDeg)
+        {
+            if (Ballistics == null || ship == null || !ship.IsAlive) return;
+            if (ship.TorpedoSalvosRemaining <= 0 || ship.TorpedoReloadSeconds > 0.05f || ship.Spec.torpedoTubesPerBroadside <= 0)
+                return;
+
+            ship.TorpedoSalvosRemaining--;
+            ship.TorpedoReloadSeconds = 45.0f;
+            ship.TorpedoCooldownRounds = 3;
+            ship.TorpedoState = TorpedoTubeState.Reloading;
+            int count = Mathf.Clamp(ship.Spec.torpedoTubesPerBroadside, 2, 5);
+            Ballistics.LaunchTorpedoSpread(ship, bearingDeg, count, ship.Spec.torpedoRangeMeters);
+            string tag = ship.Spec.faction == PlayerFaction ? "[鱼雷齐射]" : "[敌方鱼雷警报]";
+            AddLog($"{tag} {ship.Spec.displayNameCN} 沿方位 {Mathf.RoundToInt(bearingDeg):000}° 发射 {count} 枚533mm重型鱼雷扇面！");
         }
 
         private void ExecuteTacticalUtilityOrders(ShipController ship, List<ShipController> opposingFleet)
@@ -300,18 +489,18 @@ namespace SteelSeas.Core
                             Launcher = ship,
                             TargetShip = tgt,
                             RemainingRounds = 4,
+                            RemainingSeconds = 80f,
                             OrbitAngleDeg = Rng != null ? Rng.Range(0f, 360f) : 0f,
                             VisualGo = CreateReconPlaneVisual(tgt.Kinematics.Position + Vector3.up * 200f, ship.Spec.faction)
                         };
                         ActiveReconPlanes.Add(plane);
 
-                        // Immediately grant aerial spotting bonus to all friendly ships!
                         var friendlyFleet = ship.Spec.faction == PlayerFaction ? PlayerShips : AiShips;
                         foreach (var ally in friendlyFleet)
                             if (ally != null && ally.IsAlive) ally.ApplyReconSpottingBonus(tgt.Spec.shipId, Rng);
 
                         string prefix = ship.Spec.faction == PlayerFaction ? "[侦察机]" : "[敌方侦察机]";
-                        AddLog($"{prefix} {ship.Spec.displayNameCN} 弹射水上侦察机抵近校射 {tgt.Spec.displayNameCN}（持续4轮，光学误差-65% & 散布-18%）！");
+                        AddLog($"{prefix} {ship.Spec.displayNameCN} 弹射水上侦察机抵近校射 {tgt.Spec.displayNameCN}（持续80秒，光学误差-65% & 散布-18%）！");
                     }
                 }
             }
@@ -330,11 +519,12 @@ namespace SteelSeas.Core
                         Center = center,
                         RadiusMeters = 650f,
                         RemainingRounds = 2,
+                        RemainingSeconds = 45f,
                         VisualGo = VfxManager != null ? VfxManager.SpawnSmokeScreenCloud(center, 650f) : null
                     };
                     ActiveSmokeZones.Add(zone);
                     string prefix = ship.Spec.faction == PlayerFaction ? "[烟幕掩护]" : "[敌方烟幕]";
-                    AddLog($"{prefix} {ship.Spec.displayNameCN} 施放厚重发烟幕（半径650m，持续2轮，穿越烟幕敌火散布+48%）！");
+                    AddLog($"{prefix} {ship.Spec.displayNameCN} 施放厚重发烟幕（半径650m，持续45秒，穿越烟幕敌火散布+48%）！");
                 }
             }
         }
@@ -350,30 +540,15 @@ namespace SteelSeas.Core
             OnStateChanged?.Invoke();
         }
 
-        private void StartPlaybackPhase(bool isPlayerTurn)
-        {
-            _isPlayerPlayback = isPlayerTurn;
-            CurrentPhase = isPlayerTurn ? TurnPhase.PlayerActionPlayback : TurnPhase.AIActionPlayback;
-            PhaseSimElapsed = 0f;
-            _simAccumulator = 0f;
-            _salvoFiredThisPhase = false;
-            _torpedoesFiredThisPhase = false;
-            _anySalvoLaunchedThisPhase = false;
-            _postSplashSimTimer = 0f;
-            foreach (var s in AllShips)
-                if (s != null && s.IsAlive) s.SnapshotPhaseStartKinematics();
-            OnStateChanged?.Invoke();
-        }
-
         private void Update()
         {
             UpdateReconPlanesVisual(Time.deltaTime);
 
-            if (CurrentPhase != TurnPhase.PlayerActionPlayback && CurrentPhase != TurnPhase.AIActionPlayback)
+            if (CurrentPhase == TurnPhase.BattleEnded || Time.timeScale < 0.01f)
                 return;
 
-            // Advance unified simulation clock at PlaybackTimeScale
-            _simAccumulator += Time.deltaTime * PlaybackTimeScale;
+            // Continuous real-time simulation clock (no turn freeze!)
+            _simAccumulator += Time.deltaTime * CurrentSimRate;
             int safetySteps = 0;
             while (_simAccumulator >= FixedSimStep && safetySteps < 20)
             {
@@ -406,14 +581,16 @@ namespace SteelSeas.Core
         }
 
         /// <summary>
-        /// Deterministic fixed-step simulation tick — also directly callable by headless automated tests!
+        /// Deterministic real-time fixed-step simulation tick — directly callable by headless tests!
         /// </summary>
         public void StepFixedSimulation(float dtSim)
         {
+            if (CurrentPhase == TurnPhase.BattleEnded) return;
+
             PhaseSimElapsed += dtSim;
             TotalSimTime += dtSim;
 
-            // 1. Step ALL ships simultaneously (both factions move on committed/retained orders!)
+            // 1. Step ALL ships continuously (kinematics, turret traverse, live gun & torpedo reload, DCP)
             foreach (var ship in AllShips)
             {
                 if (ship == null) continue;
@@ -431,218 +608,203 @@ namespace SteelSeas.Core
                 ship.StepSimulation(dtSim, tgt, aimPt, elev);
             }
 
-            // 2. Execute authorized main battery salvos at sim t = 1.5s into the acting side's playback
-            if (!_salvoFiredThisPhase && PhaseSimElapsed >= 1.5f)
-            {
-                _salvoFiredThisPhase = true;
-                ExecuteAuthorizedSalvos(_isPlayerPlayback ? PlayerShips : AiShips);
-            }
-
-            // 2b. Execute authorized torpedo spreads at sim t = 2.0s
-            if (!_torpedoesFiredThisPhase && PhaseSimElapsed >= 2.0f)
-            {
-                _torpedoesFiredThisPhase = true;
-                ExecuteAuthorizedTorpedoes(_isPlayerPlayback ? PlayerShips : AiShips);
-            }
-
-            // 3. Step all airborne shells & running torpedoes on the exact same dtSim clock
+            // 2. Step all airborne shells & running torpedoes continuously
             if (Ballistics != null)
             {
                 Ballistics.StepShells(dtSim, AllShips, Rng);
                 Ballistics.StepTorpedoes(dtSim, AllShips, Rng);
             }
 
-            // 4. End playback once 20s sim slice elapsed AND all airborne shells have landed
-            //    PLUS brief impact-observation linger when player salvo just splashed!
-            bool timeDone = PhaseSimElapsed >= TurnSimDuration;
-            bool shellsDone = Ballistics == null || !Ballistics.HasAirborneShells;
-            bool extLimit = PhaseSimElapsed >= (TurnSimDuration + MaxBallisticExtension);
+            // 3. Tick real-time Recon Plane & Smoke Screen durations
+            TickTacticalEntitiesRealtime(dtSim);
 
-            if (_anySalvoLaunchedThisPhase && shellsDone)
+            // 4. Keep SelectedPlayerShip & SelectedEnemyTarget valid if a ship sinks
+            if (SelectedPlayerShip == null || !SelectedPlayerShip.IsAlive)
             {
-                _postSplashSimTimer += dtSim;
+                SelectedPlayerShip = GetFirstAlive(PlayerShips);
+                if (SelectedPlayerShip != null && CameraRig != null)
+                    CameraRig.FocusOnShip(SelectedPlayerShip, snap: false);
             }
-            bool lingerDone = !_isPlayerPlayback || !_anySalvoLaunchedThisPhase || _postSplashSimTimer >= 4.0f;
-
-            if (timeDone && ((shellsDone && lingerDone) || extLimit))
+            if (SelectedEnemyTarget == null || !SelectedEnemyTarget.IsAlive)
             {
-                FinishPlaybackPhase();
+                SelectedEnemyTarget = GetFirstAlive(AiShips);
+                if (CameraRig != null) CameraRig.AimTargetShip = SelectedEnemyTarget;
             }
-        }
 
-        private void ExecuteAuthorizedSalvos(List<ShipController> actingShips)
-        {
-            ActiveShell followCandidate = null;
-
-            foreach (var ship in actingShips)
+            // 5. Periodic real-time battle clock (every 20s increments CurrentRound for logs/limits)
+            _roundClockTimer += dtSim;
+            if (_roundClockTimer >= 20.0f)
             {
-                if (ship == null || !ship.IsAlive || !ship.CurrentOrder.fireAuthorized) continue;
-                ship.CurrentOrder.fireAuthorized = false; // Consume fire authorization
-
-                var target = FindShipById(ship.CurrentOrder.targetShipId)
-                    ?? GetFirstAlive(ship.Spec.faction == PlayerFaction ? AiShips : PlayerShips);
-                if (target == null) continue;
-
-                Vector3 aimPt = ship.ComputeAimWorldPoint(target, out _);
-                int fired = Ballistics.FireSalvo(ship, target, aimPt, CurrentRound, Rng, out var muzzles);
-                if (fired > 0)
+                _roundClockTimer -= 20.0f;
+                CurrentRound++;
+                foreach (var ps in PlayerShips)
                 {
-                    _anySalvoLaunchedThisPhase = true;
-                    if (!_hasEnteredCombatIntense)
-                    {
-                        _hasEnteredCombatIntense = true;
-                        var audio = NavalAudioManager.Instance;
-                        if (audio != null) audio.PlayBgm(audio.BgmBattleIntense, true);
-                    }
-
-                    Vector3 fireDir = (aimPt - ship.transform.position).normalized;
-                    if (VfxManager != null)
-                    {
-                        foreach (var m in muzzles)
-                            VfxManager.SpawnMuzzleBlast(m, fireDir, ship.Spec.caliberMm);
-                    }
-
-                    bool isPlayerShip = ship.Spec.faction == PlayerFaction;
-                    NavalAudioManager.Instance?.PlayCannonSalvo(ship.Spec.caliberMm, !isPlayerShip);
-                    if (isPlayerShip && ship == SelectedPlayerShip)
-                    {
-                        CameraRig?.TriggerSalvoShake(ship.Spec.caliberMm >= 340f ? 2.2f : 1.1f);
-                        NavalAudioManager.Instance?.PlayVoiceEvent("SalvoFire", PlayerFaction, $"{ship.Spec.displayNameCN}：全主炮齐射！开火！", priority: 2, cooldownSeconds: 4f);
-                    }
-                    AddLog($"{ship.Spec.displayNameCN} 向 {target.Spec.displayNameCN} 发射 {fired} 发 {(ship.CurrentOrder.ammoType == AmmoType.AP ? "AP穿甲弹" : "HE高爆弹")}！");
+                    if (ps != null && ps.IsAlive && !string.IsNullOrEmpty(ps.CurrentOrder.targetShipId))
+                        ps.UpdateFireControlSolution(ps.CurrentOrder.targetShipId, Rng);
                 }
             }
 
-            if (Ballistics != null)
+            // 6. Periodic evasive-maneuver lock-breaking check (every 8s)
+            _evasionBreakTimer += dtSim;
+            if (_evasionBreakTimer >= 8.0f)
             {
-                followCandidate = Ballistics.GetPrimaryTrackedShell(_isPlayerPlayback ? PlayerFaction : EnemyFaction);
-                if (followCandidate != null && _isPlayerPlayback && CameraRig != null)
+                _evasionBreakTimer = 0f;
+                foreach (var ship in AllShips)
                 {
-                    CameraRig.BeginShellFollow(followCandidate);
-                }
-            }
-        }
-
-        private void ExecuteAuthorizedTorpedoes(List<ShipController> actingShips)
-        {
-            if (Ballistics == null) return;
-            foreach (var ship in actingShips)
-            {
-                if (ship == null || !ship.IsAlive || !ship.CurrentOrder.launchTorpedoAuthorized) continue;
-                ship.CurrentOrder.launchTorpedoAuthorized = false;
-                if (ship.TorpedoSalvosRemaining <= 0 || ship.TorpedoCooldownRounds > 0 || ship.Spec.torpedoTubesPerBroadside <= 0)
-                    continue;
-
-                ship.TorpedoSalvosRemaining--;
-                ship.TorpedoCooldownRounds = 3;
-                int count = Mathf.Clamp(ship.Spec.torpedoTubesPerBroadside, 2, 5);
-                Ballistics.LaunchTorpedoSpread(ship, ship.CurrentOrder.torpedoAimBearingDeg, count, ship.Spec.torpedoRangeMeters);
-                string tag = ship.Spec.faction == PlayerFaction ? "[鱼雷齐射]" : "[敌方鱼雷警报]";
-                AddLog($"{tag} {ship.Spec.displayNameCN} 沿方位 {Mathf.RoundToInt(ship.CurrentOrder.torpedoAimBearingDeg):000}° 发射 {count} 枚533mm重型鱼雷扇面！");
-            }
-        }
-
-        private void FinishPlaybackPhase()
-        {
-            CameraRig?.CancelShellFollow();
-
-            // Evaluate evasive maneuvers (sharp throttle/heading changes degrade enemy optical tracking lock!)
-            foreach (var ship in AllShips)
-            {
-                if (ship == null || !ship.IsAlive) continue;
-                float evScore = ship.EvaluatePhaseManeuverScore();
-                if (evScore >= 0.35f)
-                {
-                    foreach (var other in AllShips)
+                    if (ship == null || !ship.IsAlive) continue;
+                    float ev = ship.GetEffectiveEvasionFactor();
+                    if (ev >= 0.50f)
                     {
-                        if (other != null && other.IsAlive && other.Spec.faction != ship.Spec.faction && other.TrackedTargetId == ship.Spec.shipId)
+                        foreach (var other in AllShips)
                         {
-                            other.DegradeSolutionFromTargetManeuver(evScore, Rng);
+                            if (other != null && other.IsAlive && other.Spec.faction != ship.Spec.faction && other.TrackedTargetId == ship.Spec.shipId)
+                                other.DegradeSolutionFromTargetManeuver(ev, Rng);
                         }
                     }
-                    if (ship.Spec.faction == PlayerFaction && evScore >= 0.58f)
-                    {
-                        AddLog($"[规避生效] {ship.Spec.displayNameCN} 剧烈转向机动，成功扰乱敌舰光学测距与跨射锁定！");
-                    }
                 }
             }
 
+            // 7. Real-time AI Fleet & Friendly Escort Coordinator tick (every 2.2s)
+            _aiDecisionTimer += dtSim;
+            if (_aiDecisionTimer >= 2.2f)
+            {
+                _aiDecisionTimer = 0f;
+                StepRealtimeEnemyAI();
+                if (AutoFriendlyAssistFire)
+                    StepRealtimeFriendlyEscorts();
+            }
+
+            // 8. Check victory / battle time limit
             if (CheckVictoryConditions())
             {
                 OnStateChanged?.Invoke();
                 return;
             }
-
-            if (_isPlayerPlayback)
+            if (TotalSimTime >= MaxRounds * 25.0f)
             {
-                // Transition to AI planning & immediate AI playback
-                CurrentPhase = TurnPhase.AIPlanning;
-                string aiPlan = _ai.PlanFleetOrders(AiShips, PlayerShips, Rng, CurrentRound, HasActiveReconFor(EnemyFaction));
-                foreach (var aiShip in AiShips)
-                {
-                    if (!aiShip.IsAlive) continue;
-                    if (aiShip.CurrentOrder.activateDamageControl && aiShip.Damage.CanActivateDamageControl)
-                    {
-                        aiShip.Damage.ActivateDamageControl(aiShip.Turrets);
-                        aiShip.CurrentOrder.activateDamageControl = false;
-                        AddLog($"[敌情] {aiShip.Spec.displayNameCN} 启动损管抢修。");
-                    }
-                    ExecuteTacticalUtilityOrders(aiShip, PlayerShips);
-                }
-                AddLog($"[敌方行动] {aiPlan}");
-                StartPlaybackPhase(isPlayerTurn: false);
-            }
-            else
-            {
-                // Completed full round (Player + AI)
-                CurrentRound++;
-                foreach (var s in AllShips)
-                {
-                    if (s != null && s.IsAlive)
-                    {
-                        s.Damage.OnNewFullRound();
-                        s.OnNewFullRoundTacticalCooldowns();
-                    }
-                }
-                TickTacticalEntitiesNewRound();
-
-                if (CurrentRound > MaxRounds)
-                {
-                    ResolveByRoundLimit();
-                    OnStateChanged?.Invoke();
-                    return;
-                }
-
-                // Ensure selected player ship & enemy target are still alive
-                if (SelectedPlayerShip == null || !SelectedPlayerShip.IsAlive)
-                {
-                    SelectedPlayerShip = GetFirstAlive(PlayerShips);
-                    if (SelectedPlayerShip != null && CameraRig != null)
-                        CameraRig.FocusOnShip(SelectedPlayerShip, snap: false);
-                }
-                if (SelectedEnemyTarget == null || !SelectedEnemyTarget.IsAlive)
-                {
-                    SelectedEnemyTarget = GetFirstAlive(AiShips);
-                    if (CameraRig != null) CameraRig.AimTargetShip = SelectedEnemyTarget;
-                }
-
-                // Update player ships' optical fire-control tracking & reset per-turn manual overrides
-                foreach (var ps in PlayerShips)
-                {
-                    if (ps == null || !ps.IsAlive) continue;
-                    ps.CurrentOrder.manuallyAimedOrFiredThisTurn = false;
-                    ps.CurrentOrder.manuallySteeredThisTurn = false;
-                    if (!string.IsNullOrEmpty(ps.CurrentOrder.targetShipId))
-                        ps.UpdateFireControlSolution(ps.CurrentOrder.targetShipId, Rng);
-                }
-
-                CurrentPhase = TurnPhase.PlayerPlanning;
-                AddLog($"--- 第 {CurrentRound} 战斗轮：我方行动阶段 ---");
-                if (SelectedPlayerShip != null && SelectedPlayerShip.GetReadyTurretCount() > 0)
-                {
-                    NavalAudioManager.Instance?.PlayVoiceEvent("GunsReady", PlayerFaction, "炮术长：主炮装填完毕，请下达射击指令。", priority: 1, cooldownSeconds: 18f);
-                }
+                ResolveByRoundLimit();
                 OnStateChanged?.Invoke();
+            }
+        }
+
+        private void StepRealtimeEnemyAI()
+        {
+            _ai.PlanFleetOrders(AiShips, PlayerShips, Rng, CurrentRound, HasActiveReconFor(EnemyFaction), Ballistics);
+            foreach (var aiShip in AiShips)
+            {
+                if (aiShip == null || !aiShip.IsAlive) continue;
+                if (aiShip.CurrentOrder.activateDamageControl && aiShip.Damage.CanActivateDamageControl)
+                {
+                    aiShip.Damage.ActivateDamageControl(aiShip.Turrets);
+                    aiShip.CurrentOrder.activateDamageControl = false;
+                    AddLog($"[敌情] {aiShip.Spec.displayNameCN} 启动损管抢修。");
+                }
+                ExecuteTacticalUtilityOrders(aiShip, PlayerShips);
+                if (aiShip.CurrentOrder.fireAuthorized)
+                {
+                    aiShip.CurrentOrder.fireAuthorized = false;
+                    var tgt = FindShipById(aiShip.CurrentOrder.targetShipId) ?? GetFirstAlive(PlayerShips);
+                    if (tgt != null) ExecuteSingleShipSalvo(aiShip, tgt, isSelectedPlayerDirectFire: false);
+                }
+                if (aiShip.CurrentOrder.launchTorpedoAuthorized)
+                {
+                    aiShip.CurrentOrder.launchTorpedoAuthorized = false;
+                    LaunchShipTorpedoSpreadNow(aiShip, aiShip.CurrentOrder.torpedoAimBearingDeg);
+                }
+            }
+        }
+
+        private void StepRealtimeFriendlyEscorts()
+        {
+            if (PlayerShips.Count <= 1) return;
+            foreach (var escort in PlayerShips)
+            {
+                if (escort == null || !escort.IsAlive || escort == SelectedPlayerShip) continue;
+                escort.CurrentOrder.manuallyAimedOrFiredThisTurn = false;
+                escort.CurrentOrder.manuallySteeredThisTurn = false;
+                _ai.PlanFriendlyEscortAssist(escort, SelectedPlayerShip, SelectedEnemyTarget, PlayerShips, AiShips, Rng, Ballistics);
+
+                if (escort.CurrentOrder.activateDamageControl && escort.Damage.CanActivateDamageControl)
+                {
+                    escort.Damage.ActivateDamageControl(escort.Turrets);
+                    escort.CurrentOrder.activateDamageControl = false;
+                    AddLog($"[友舰损管] {escort.Spec.displayNameCN} 启动损管抢修。");
+                }
+                if (escort.CurrentOrder.fireAuthorized)
+                {
+                    escort.CurrentOrder.fireAuthorized = false;
+                    var tgt = FindShipById(escort.CurrentOrder.targetShipId) ?? GetFirstAlive(AiShips);
+                    if (tgt != null) ExecuteSingleShipSalvo(escort, tgt, isSelectedPlayerDirectFire: false);
+                }
+                if (escort.CurrentOrder.launchTorpedoAuthorized)
+                {
+                    escort.CurrentOrder.launchTorpedoAuthorized = false;
+                    LaunchShipTorpedoSpreadNow(escort, escort.CurrentOrder.torpedoAimBearingDeg);
+                }
+            }
+        }
+
+        private int ExecuteSingleShipSalvo(ShipController ship, ShipController target, bool isSelectedPlayerDirectFire)
+        {
+            if (Ballistics == null || ship == null || target == null || !ship.IsAlive || !target.IsAlive) return 0;
+
+            Vector3 aimPt = ship.ComputeAimWorldPoint(target, out _);
+            int fired = Ballistics.FireSalvo(ship, target, aimPt, CurrentRound, Rng, out var muzzles, out var centerShell);
+            if (fired <= 0) return 0;
+
+            if (!_hasEnteredCombatIntense)
+            {
+                _hasEnteredCombatIntense = true;
+                var audio = NavalAudioManager.Instance;
+                if (audio != null) audio.PlayBgm(audio.BgmBattleIntense, true);
+            }
+
+            Vector3 fireDir = (aimPt - ship.transform.position).normalized;
+            if (VfxManager != null)
+            {
+                foreach (var m in muzzles)
+                    VfxManager.SpawnMuzzleBlast(m, fireDir, ship.Spec.caliberMm);
+            }
+
+            bool isPlayerShip = ship.Spec.faction == PlayerFaction;
+            NavalAudioManager.Instance?.PlayCannonSalvo(ship.Spec.caliberMm, !isPlayerShip);
+            if (isSelectedPlayerDirectFire)
+            {
+                CameraRig?.TriggerSalvoShake(ship.Spec.caliberMm >= 340f ? 2.2f : 1.1f);
+                NavalAudioManager.Instance?.PlayVoiceEvent("SalvoFire", PlayerFaction, $"{ship.Spec.displayNameCN}：主炮齐射！开火！", priority: 2, cooldownSeconds: 4f);
+                _lastPlayerTrackedShell = centerShell;
+
+                // Strictly lock shell-follow camera ONLY to SelectedPlayerShip's exact salvo & target!
+                if (centerShell != null && CameraRig != null && ship.Spec.reloadSeconds >= 10f)
+                {
+                    CameraRig.BeginShellFollow(centerShell);
+                }
+            }
+            AddLog($"{ship.Spec.displayNameCN} 向 {target.Spec.displayNameCN} 发射 {fired} 发 {(ship.CurrentOrder.ammoType == AmmoType.AP ? "AP穿甲弹" : "HE高爆弹")}！");
+            return fired;
+        }
+
+        private void TickTacticalEntitiesRealtime(float dtSim)
+        {
+            for (int i = ActiveReconPlanes.Count - 1; i >= 0; i--)
+            {
+                ActiveReconPlanes[i].RemainingSeconds -= dtSim;
+                ActiveReconPlanes[i].RemainingRounds = Mathf.CeilToInt(ActiveReconPlanes[i].RemainingSeconds / 20f);
+                if (ActiveReconPlanes[i].RemainingSeconds <= 0f)
+                {
+                    if (ActiveReconPlanes[i].VisualGo != null) Destroy(ActiveReconPlanes[i].VisualGo);
+                    ActiveReconPlanes.RemoveAt(i);
+                }
+            }
+            for (int i = ActiveSmokeZones.Count - 1; i >= 0; i--)
+            {
+                ActiveSmokeZones[i].RemainingSeconds -= dtSim;
+                ActiveSmokeZones[i].RemainingRounds = Mathf.CeilToInt(ActiveSmokeZones[i].RemainingSeconds / 20f);
+                if (ActiveSmokeZones[i].RemainingSeconds <= 0f)
+                {
+                    if (ActiveSmokeZones[i].VisualGo != null) Destroy(ActiveSmokeZones[i].VisualGo);
+                    ActiveSmokeZones.RemoveAt(i);
+                }
             }
         }
 

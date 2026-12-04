@@ -124,7 +124,7 @@ namespace SteelSeas.UI
 
             CreateText("TitleEN", header.transform, DemoPlatform.GameTitleEN, 48, FontStyle.Bold, new Color(0.96f, 0.87f, 0.62f),
                 new Vector2(0.025f, 0.34f), new Vector2(0.55f, 0.95f), Vector2.zero, Vector2.zero);
-            CreateText("TitleCN", header.transform, $"{DemoPlatform.GameTitleCN}  |  二战五大非对称大舰队海战 · 鱼雷/侦察机/烟幕/协同齐射  |  v{DemoPlatform.Version}", 20, FontStyle.Normal, new Color(0.80f, 0.87f, 0.93f),
+            CreateText("TitleCN", header.transform, $"{DemoPlatform.GameTitleCN}  |  二战五大实时非对称大舰队海战 · 独立装填/两段鱼雷/侦察机/协同齐射  |  v{DemoPlatform.Version}", 20, FontStyle.Normal, new Color(0.80f, 0.87f, 0.93f),
                 new Vector2(0.025f, 0.06f), new Vector2(0.68f, 0.38f), Vector2.zero, Vector2.zero);
 
             CreateButton("BtnGuide", header.transform, "作战与操控说明", 19,

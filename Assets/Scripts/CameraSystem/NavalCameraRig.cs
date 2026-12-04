@@ -41,6 +41,7 @@ namespace SteelSeas.CameraSystem
         private ShipController _shellTargetShip;
         private Vector3 _lastKnownShellPos;
         private Vector3 _incomingHorizDir = Vector3.forward;
+        private float _observationSideYawDeg = 30f;
         private float _shellFollowElapsed;
         private float _impactLingerElapsed;
         private bool _shellLanded;
@@ -124,17 +125,19 @@ namespace SteelSeas.CameraSystem
             SetBinocularMode(!IsBinocularMode);
         }
 
-        public void BeginShellFollow(ActiveShell shell)
+        public void BeginShellFollow(ActiveShell shell, bool forceIgnoreSetting = false)
         {
             var settings = GameSessionSettings.EnsureInstance();
-            if (!settings.ShellFollowCameraEnabled || shell == null) return;
+            if ((!forceIgnoreSetting && !settings.ShellFollowCameraEnabled) || shell == null) return;
 
             _followedShell = shell;
             _shellTargetShip = shell.IntendedTarget;
             _lastKnownShellPos = shell.CurrentPos;
-            Vector3 horiz = shell.PlannedAimPoint - shell.Origin;
+            Vector3 refTargetPos = _shellTargetShip != null ? _shellTargetShip.Kinematics.Position : shell.PlannedAimPoint;
+            Vector3 horiz = refTargetPos - shell.Origin;
             horiz.y = 0f;
             _incomingHorizDir = horiz.sqrMagnitude > 1f ? horiz.normalized : Vector3.forward;
+            _observationSideYawDeg = SelectClearObservationYaw();
 
             _shellFollowElapsed = 0f;
             _impactLingerElapsed = 0f;
@@ -144,6 +147,57 @@ namespace SteelSeas.CameraSystem
             IsShellFollowMode = true;
             IsBinocularMode = false;
             RestoreCursor();
+        }
+
+        /// <summary>
+        /// Evaluates candidate flank azimuths around the locked target ship so nearby friendly/enemy ships
+        /// in dense 8-9 ship formations NEVER sit between the camera and `_shellTargetShip`.
+        /// </summary>
+        private float SelectClearObservationYaw()
+        {
+            if (_shellTargetShip == null || TurnManager.Instance == null) return 30f;
+
+            float[] candidates = { 30f, -30f, 62f, -62f, 96f, -96f, 135f, -135f, 0f };
+            Vector3 targetPos = _shellTargetShip.Kinematics.Position;
+            float camDist = Mathf.Clamp(_shellTargetShip.Spec.lengthMeters * 1.95f, 350f, 490f);
+
+            float bestYaw = 30f;
+            float bestPenalty = float.MaxValue;
+            Vector2 p1 = new Vector2(targetPos.x, targetPos.z);
+
+            for (int c = 0; c < candidates.Length; c++)
+            {
+                float yaw = candidates[c];
+                Vector3 sideVec = Quaternion.Euler(0f, yaw, 0f) * (-_incomingHorizDir);
+                sideVec.y = 0f;
+                if (sideVec.sqrMagnitude < 0.01f) sideVec = Vector3.back;
+                sideVec.Normalize();
+
+                Vector3 candPos = targetPos + sideVec * camDist;
+                Vector2 p0 = new Vector2(candPos.x, candPos.z);
+                Vector2 seg = p1 - p0;
+                float segLenSq = Mathf.Max(1f, seg.sqrMagnitude);
+
+                float penalty = c * 1.5f; // tiny tie-breaker preferring natural ±30° flank
+                foreach (var other in TurnManager.Instance.AllShips)
+                {
+                    if (other == null || other == _shellTargetShip || !other.IsAlive) continue;
+                    Vector2 q = new Vector2(other.Kinematics.Position.x, other.Kinematics.Position.z);
+                    float t = Mathf.Clamp01(Vector2.Dot(q - p0, seg) / segLenSq);
+                    Vector2 closest = p0 + seg * t;
+                    float dSeg = Vector2.Distance(q, closest);
+                    float dCam = Vector2.Distance(q, p0);
+                    if (dSeg < 220f) penalty += (220f - dSeg) * 4.5f;
+                    if (dCam < 320f) penalty += (320f - dCam) * 3.2f;
+                }
+
+                if (penalty < bestPenalty)
+                {
+                    bestPenalty = penalty;
+                    bestYaw = yaw;
+                }
+            }
+            return bestYaw;
         }
 
         public void CancelShellFollow()
@@ -271,7 +325,7 @@ namespace SteelSeas.CameraSystem
                     // Moves freely with mouse when locked, OR via right-drag when Alt-unlocked
                     bool canFreeAim = !IsCursorFreeInBinoculars || ((Input.GetMouseButton(1) || Input.GetMouseButton(2)) && !pointerOverUi);
                     if (canFreeAim && Time.frameCount > _ignoreMouseThroughFrame && Application.isFocused &&
-                        TurnManager.Instance != null && TurnManager.Instance.CurrentPhase == TurnPhase.PlayerPlanning)
+                        TurnManager.Instance != null && TurnManager.Instance.CurrentPhase != TurnPhase.BattleEnded)
                     {
                         float mx = Mathf.Clamp(Input.GetAxisRaw("Mouse X"), -12f, 12f);
                         float my = Mathf.Clamp(Input.GetAxisRaw("Mouse Y"), -12f, 12f);
@@ -374,7 +428,7 @@ namespace SteelSeas.CameraSystem
             float scale = 1080f / Mathf.Max(Screen.height, 1);
             Vector2 d = Vector2.ClampMagnitude(deltaPixels * scale, 100f);
             if (IsBinocularMode && FocusShip != null && TurnManager.Instance != null &&
-                TurnManager.Instance.CurrentPhase == TurnPhase.PlayerPlanning)
+                TurnManager.Instance.CurrentPhase != TurnPhase.BattleEnded)
             {
                 float zoom = BinocularFov / 10f;
                 FocusShip.CurrentOrder.aimBearingOffsetDeg = Mathf.Clamp(FocusShip.CurrentOrder.aimBearingOffsetDeg + d.x * 0.014f * zoom, -12f, 12f);
@@ -433,23 +487,21 @@ namespace SteelSeas.CameraSystem
             }
             else
             {
-                // Stage B & C: Enemy-Centered Impact Observation Vantage!
-                // Position camera at an elevated tactical vantage (~620m dist, 230m height, FOV 42)
-                // so the ENEMY WARSHIP sits crisp in the EXACT CENTER while splashes up to +-900m short/over/astern stay in frame!
-                Vector3 sideVec = Quaternion.Euler(0f, 32f, 0f) * (-_incomingHorizDir);
+                // Stage B & C: Strictly Locked Enemy-Centered Impact Observation Vantage (Anti-Occlusion)!
+                Vector3 sideVec = Quaternion.Euler(0f, _observationSideYawDeg, 0f) * (-_incomingHorizDir);
                 sideVec.y = 0f;
                 if (sideVec.sqrMagnitude < 0.01f) sideVec = Vector3.back;
                 sideVec.Normalize();
 
-                float camDist = _shellTargetShip != null ? Mathf.Max(580f, _shellTargetShip.Spec.lengthMeters * 2.35f) : 600f;
-                float camHeight = 230f;
+                float camDist = _shellTargetShip != null ? Mathf.Clamp(_shellTargetShip.Spec.lengthMeters * 1.95f, 350f, 490f) : 440f;
+                float camHeight = 195f;
                 desiredPos = enemyCenter + sideVec * camDist + Vector3.up * camHeight;
                 desiredPos.y = Mathf.Max(85f, desiredPos.y);
 
-                // Strictly center the enemy warship in the middle of the frame!
+                // Strictly center `_shellTargetShip` in the middle of the frame!
                 desiredRot = Quaternion.LookRotation((enemyCenter - desiredPos).normalized, Vector3.up);
-                desiredFov = 42f;
-                lerpSpeed = _shellLanded ? 7.5f : 6.5f;
+                desiredFov = 38f;
+                lerpSpeed = _shellLanded ? 8.5f : 7.5f;
             }
         }
     }

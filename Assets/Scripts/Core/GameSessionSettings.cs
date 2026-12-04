@@ -91,9 +91,12 @@ namespace SteelSeas.Core
             if (Instance != null) return Instance;
             var go = new GameObject("GameSessionSettings");
             Instance = go.AddComponent<GameSessionSettings>();
-            DontDestroyOnLoad(go);
-            Instance.ParseCommandLineArgs();
-            Instance.ApplyDisplayMode();
+            if (Application.isPlaying)
+            {
+                DontDestroyOnLoad(go);
+                Instance.ParseCommandLineArgs();
+                Instance.ApplyDisplayMode();
+            }
             return Instance;
         }
 
