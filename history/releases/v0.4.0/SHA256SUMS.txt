@@ -1,0 +1,2 @@
+﻿cc69c8dc0df8991d6707bade083a9f00bf0a0dc701bafe088e6f16c610d41abf  SteelSeas_DenmarkStrait_v0.4.0_Win64.zip
+a6924eec6f7f1024e4dd95a703ea79620b31e100b33dbf8bf0079a54831feeee  SteelSeas_DenmarkStrait_v0.4.0_Android_arm64.apk
