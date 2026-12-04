@@ -124,7 +124,7 @@ namespace SteelSeas.AI
                 ship.CurrentOrder.launchReconAuthorized = false;
                 ship.CurrentOrder.deploySmokeAuthorized = false;
 
-                if (ship.CanLaunchTorpedoesAt(chosenTarget, out float torpBrg, out _))
+                if (dist <= 6500f && ship.CanLaunchTorpedoesAt(chosenTarget, out float torpBrg, out _))
                 {
                     ship.CurrentOrder.launchTorpedoAuthorized = true;
                     ship.CurrentOrder.torpedoAimBearingDeg = torpBrg;
@@ -260,7 +260,7 @@ namespace SteelSeas.AI
                 bool waitForSplash = ballistics != null && ballistics.HasAirborneSalvoFrom(escort);
                 escort.CurrentOrder.fireAuthorized = !waitForSplash && readyTurrets > 0 && dist <= escort.Spec.maxRangeMeters;
 
-                if (!escort.CurrentOrder.launchTorpedoAuthorized &&
+                if (!escort.CurrentOrder.launchTorpedoAuthorized && dist <= 6500f &&
                     escort.CanLaunchTorpedoesAt(chosenTarget, out float torpBrg, out _))
                 {
                     escort.CurrentOrder.launchTorpedoAuthorized = true;

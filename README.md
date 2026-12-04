@@ -1,8 +1,16 @@
-# Atlantic Fleet（大西洋舰队）v1.2.0
+# Atlantic Fleet（大西洋舰队）v1.2.1
 
 Unity 6 6000.0.85f2 / URP 17.0.4 实时海战演示版，支持 Windows x64 与 Android ARM64（Android 8.0+）。包含五场历史战役、35 艘舰艇与 27 套舰型。
 
-## v1.2.0 更新
+## v1.2.1 数值修复
+
+- 鱼雷再装填由 45 秒延长至 150 秒；驱逐舰备用齐射由 3 次减为 2 次，其他搭载鱼雷的舰艇由 2 次减为 1 次。
+- 敌舰和自动协同友舰在 6.5 公里内才主动发射鱼雷；玩家仍可在鱼雷本身射程内手动装定、发射。
+- 驱逐舰 AP 穿甲值下调 45%，直接乘员伤害系数下调 35%，HE 基础点火率下调 70%。
+- 驱逐舰 HE 的直接伤害、点火与模块损伤概率随命中部位装甲厚度衰减，避免小口径炮隔着厚装甲造成过强伤害；对薄装甲目标仍有效。
+- 针对上述数值补充验证，并保留原有战斗、桌面及触屏回归。
+
+## v1.2.0 主要功能
 
 - 实时航行、射击与炮塔独立装填；HUD 显示战时、装填倒计时及时间倍速。
 - 两段式鱼雷：第一次按 T 旋出鱼雷管并显示海面瞄准扇面，第二次按 T 发射；Ctrl+T 取消装定。
@@ -12,10 +20,10 @@ Unity 6 6000.0.85f2 / URP 17.0.4 实时海战演示版，支持 Windows x64 与 
 
 ## 下载与运行
 
-[下载 v1.2.0](https://github.com/mullerunderwen-droid/steel-seas-denmark-strait/releases/tag/v1.2.0)
+[下载 v1.2.1](https://github.com/mullerunderwen-droid/steel-seas-denmark-strait/releases/tag/v1.2.1)
 
-- Windows：解压 AtlanticFleet_v1.2.0_Win64.zip，运行 AtlanticFleet.exe，保持数据文件夹与程序同目录。
-- Android：安装 AtlanticFleet_v1.2.0_Android_arm64.apk。包名 com.atlanticfleet.naval，versionCode 1200，minSdk 26，targetSdk 36，arm64-v8a；使用 Android Debug 开发签名，APK v2 签名验证通过。
+- Windows：解压 AtlanticFleet_v1.2.1_Win64.zip，运行 AtlanticFleet.exe，保持数据文件夹与程序同目录。
+- Android：安装 AtlanticFleet_v1.2.1_Android_arm64.apk。包名 com.atlanticfleet.naval，versionCode 1201，minSdk 26，targetSdk 36，arm64-v8a；使用 Android Debug 开发签名，APK v2 签名验证通过。
 - SHA256SUMS.txt 提供安装包校验值。
 
 ## 操作

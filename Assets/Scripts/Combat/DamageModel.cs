@@ -562,6 +562,7 @@ namespace SteelSeas.Combat
 
             // Base crew-casualty scale from shell caliber (380mm ~ 110-210 crew on heavy pen, 203mm ~ 35-65 crew)
             float caliberFactor = Mathf.Pow(shooterSpec.caliberMm / 356f, 1.85f);
+            if (shooterSpec.shipClassCN == "驱逐舰") caliberFactor *= 0.65f;
 
             if (ammoType == AmmoType.HE)
             {
@@ -577,26 +578,29 @@ namespace SteelSeas.Combat
                     _ => 0.52f
                 };
                 float armorMit = Mathf.Lerp(1.0f, 0.58f, Mathf.Clamp01(baseArmorMm / 360f));
-                float rawCrewLoss = 62f * caliberFactor * zoneMult * armorMit * rng.Range(0.75f, 1.25f);
+                // Small HE blast and fragments cannot cause full effects behind heavy armor.
+                float lightHeArmorEffect = shooterSpec.shipClassCN == "驱逐舰"
+                    ? Mathf.Clamp01(shooterSpec.caliberMm / (6f * Mathf.Max(1f, baseArmorMm))) : 1f;
+                float rawCrewLoss = 62f * caliberFactor * zoneMult * armorMit * lightHeArmorEffect * rng.Range(0.75f, 1.25f);
                 outcome.CrewLost = InflictCrewCasualties(hitComp, rawCrewLoss);
                 outcome.DamageDealt = outcome.CrewLost;
 
-                if (ActiveFires < 3 && rng.NextFloat01() < shooterSpec.heFireChance)
+                if (ActiveFires < 3 && rng.NextFloat01() < shooterSpec.heFireChance * lightHeArmorEffect)
                 {
                     ActiveFires++;
                     outcome.StartedFire = true;
                 }
 
                 string modTag = "";
-                if (hitComp == ShipCompartment.SternSteering && rng.NextFloat01() < 0.24f)
+                if (hitComp == ShipCompartment.SternSteering && rng.NextFloat01() < 0.24f * lightHeArmorEffect)
                 {
                     modTag = ApplySteeringHit(rng, ref outcome, allowJam: false);
                 }
-                else if (hitComp == ShipCompartment.BridgeSuper && rng.NextFloat01() < 0.26f)
+                else if (hitComp == ShipCompartment.BridgeSuper && rng.NextFloat01() < 0.26f * lightHeArmorEffect)
                 {
                     modTag = ApplyFireControlHit(ref outcome);
                 }
-                else if ((isForeMagZone || isAftMagZone) && rng.NextFloat01() < 0.14f)
+                else if ((isForeMagZone || isAftMagZone) && rng.NextFloat01() < 0.14f * lightHeArmorEffect)
                 {
                     modTag = ApplySpecificTurretHit(targetTurrets, zNorm * 0.5f, rng, ref outcome, allowDestroy: false);
                 }

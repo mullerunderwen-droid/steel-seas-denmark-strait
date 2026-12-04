@@ -71,7 +71,7 @@ namespace SteelSeas.EditorTools
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
             PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel26;
             PlayerSettings.Android.targetSdkVersion = (AndroidSdkVersions)36;
-            PlayerSettings.Android.bundleVersionCode = 1200;
+            PlayerSettings.Android.bundleVersionCode = 1201;
             PlayerSettings.Android.useCustomKeystore = false;
             PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.Android,false);
             PlayerSettings.SetGraphicsAPIs(BuildTarget.Android,new[]{GraphicsDeviceType.OpenGLES3});
@@ -88,7 +88,7 @@ namespace SteelSeas.EditorTools
             AssetDatabase.SaveAssets();
             string dir = Path.GetFullPath(Path.Combine(Application.dataPath,"../..","Builds/Android"));
             Directory.CreateDirectory(dir);
-            string apk = Path.Combine(dir,"AtlanticFleet_v1.2.0_arm64.apk");
+            string apk = Path.Combine(dir,"AtlanticFleet_v1.2.1_arm64.apk");
             try
             {
                 var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions {
