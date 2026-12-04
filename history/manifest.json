@@ -106,5 +106,32 @@
     "SHA256": "cc69c8dc0df8991d6707bade083a9f00bf0a0dc701bafe088e6f16c610d41abf",
     "OriginalAssetId": 826583685,
     "OriginalRelease": "https://github.com/mullerunderwen-droid/steel-seas-denmark-strait/releases/tag/v0.4.0"
+  },
+  {
+    "Tag": "v1.2.0",
+    "Name": "AtlanticFleet_v1.2.0_Android_arm64.apk",
+    "Path": "history/releases/v1.2.0/AtlanticFleet_v1.2.0_Android_arm64.apk",
+    "Bytes": 46863886,
+    "SHA256": "75aa3e7a1205a7cca61b73e9ce54fea7841a02ef04be371551245880264e646b",
+    "OriginalAssetId": 830530949,
+    "OriginalRelease": "https://github.com/mullerunderwen-droid/steel-seas-denmark-strait/releases/tag/v1.2.0"
+  },
+  {
+    "Tag": "v1.2.0",
+    "Name": "AtlanticFleet_v1.2.0_Win64.zip",
+    "Path": "history/releases/v1.2.0/AtlanticFleet_v1.2.0_Win64.zip",
+    "Bytes": 62541846,
+    "SHA256": "686dfcfda2582a80fc77b3e5bca81854f3afda0c34c997ea7fcda650caf52463",
+    "OriginalAssetId": 830530950,
+    "OriginalRelease": "https://github.com/mullerunderwen-droid/steel-seas-denmark-strait/releases/tag/v1.2.0"
+  },
+  {
+    "Tag": "v1.2.0",
+    "Name": "SHA256SUMS.txt",
+    "Path": "history/releases/v1.2.0/SHA256SUMS.txt",
+    "Bytes": 204,
+    "SHA256": "dc64033bfe4fb5bbc6148d299bc564ccc53252bf31385ddb5520a040f0f44727",
+    "OriginalAssetId": 830530945,
+    "OriginalRelease": "https://github.com/mullerunderwen-droid/steel-seas-denmark-strait/releases/tag/v1.2.0"
   }
 ]

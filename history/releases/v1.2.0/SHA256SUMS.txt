@@ -1,0 +1,2 @@
+75aa3e7a1205a7cca61b73e9ce54fea7841a02ef04be371551245880264e646b  AtlanticFleet_v1.2.0_Android_arm64.apk
+686dfcfda2582a80fc77b3e5bca81854f3afda0c34c997ea7fcda650caf52463  AtlanticFleet_v1.2.0_Win64.zip
