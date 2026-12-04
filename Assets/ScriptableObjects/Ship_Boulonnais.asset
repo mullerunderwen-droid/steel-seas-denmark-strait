@@ -33,10 +33,10 @@ MonoBehaviour:
     reloadSeconds: 8
     turretTraverseDegPerSec: 11.5
     baseDispersionMetersAt15km: 104
-    apDamage: 225
-    heDamage: 240
-    heFireChance: 0.22
-    apPenetrationAt15kmMm: 98
+    apDamage: 146.25
+    heDamage: 156
+    heFireChance: 0.07
+    apPenetrationAt15kmMm: 53.9
     totalCrew: 195
     maxHullHp: 2450
     beltArmorMm: 20
@@ -101,7 +101,7 @@ MonoBehaviour:
       maxArcDeg: 0
       deadZoneHalfDeg: 38
     torpedoTubesPerBroadside: 6
-    maxTorpedoSalvos: 3
+    maxTorpedoSalvos: 2
     torpedoRangeMeters: 11000
     reconPlaneCount: 0
     smokeScreenCharges: 2

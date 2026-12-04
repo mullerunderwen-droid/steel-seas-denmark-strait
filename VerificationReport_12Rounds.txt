@@ -2,6 +2,7 @@
 
 --- Modular Armor, Crew Casualties & Manual Spotting Unit Checks ---
   CrewInit=True, SpecificTurretHit=True (Idx=2), SteeringAffected=True, SpeedReduced=True (Mult=0.28), HoodPlungingMagDetonation=True, CrewThresholdSink=True, ArmorAnglingRicochet=True, FullScreenDefault=True
+  V121Balance: DD_AP_vs_BB=True, HE_ProtectedCrew=0/LightCrew=400, ProtectedFires=2/LightFires=9, Equipment=True => PASS
 
 --- Testing Player Faction: German (Denmark Strait 12-Round) ---
   Turret Arc Check: bowValid=True, bowAftBlocked=True, aftBowBlocked=True
@@ -31,4 +32,4 @@
   Stage 5 [NorthCape_1943] (3 vs 5 八舰极夜铁钳围歼 | ★★★★★ 极夜绝境 vs ★★☆☆☆ 铁钳围歼): Ships=8, Factions=German vs British, SimTime=75s, Salvos=49 => PASS
 
 --- Testing v1.1.0 Tactical Systems (Escort Coordinated Fire, Torpedoes, Recon, Smoke, Evasion) ---
-  RealtimeReloadGate=True, ShellFollowStrictLock=True (Locked=), TwoStageTorpArm=True (已装定), TwoStageTorpFire=True (已发射, Active=12), EscortAssistFire=True (Shooters=3), ReconSpot=True, SmokeScreen=True, TorpedoFlood=True, EvasionBreak=True
+  TorpedoCooldown150s=True, RealtimeReloadGate=True, ShellFollowStrictLock=True (Locked=), TwoStageTorpArm=True (已装定), TwoStageTorpFire=True (已发射, Active=9), EscortAssistFire=True (Shooters=3), ReconSpot=True, SmokeScreen=True, TorpedoFlood=True, EvasionBreak=True

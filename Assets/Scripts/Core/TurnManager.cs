@@ -461,8 +461,8 @@ namespace SteelSeas.Core
                 return;
 
             ship.TorpedoSalvosRemaining--;
-            ship.TorpedoReloadSeconds = 45.0f;
-            ship.TorpedoCooldownRounds = 3;
+            ship.TorpedoReloadSeconds = 150.0f;
+            ship.TorpedoCooldownRounds = 10;
             ship.TorpedoState = TorpedoTubeState.Reloading;
             int count = Mathf.Clamp(ship.Spec.torpedoTubesPerBroadside, 2, 5);
             Ballistics.LaunchTorpedoSpread(ship, bearingDeg, count, ship.Spec.torpedoRangeMeters);

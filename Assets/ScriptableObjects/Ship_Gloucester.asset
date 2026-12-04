@@ -91,7 +91,7 @@ MonoBehaviour:
       maxArcDeg: 0
       deadZoneHalfDeg: 38
     torpedoTubesPerBroadside: 3
-    maxTorpedoSalvos: 2
+    maxTorpedoSalvos: 1
     torpedoRangeMeters: 10000
     reconPlaneCount: 1
     smokeScreenCharges: 2

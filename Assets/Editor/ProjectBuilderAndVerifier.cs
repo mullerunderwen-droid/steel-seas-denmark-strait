@@ -79,6 +79,7 @@ namespace SteelSeas.EditorTools
 
             sb.AppendLine("\n--- Modular Armor, Crew Casualties & Manual Spotting Unit Checks ---");
             if (!RunModularDamageAndSpottingChecks(sb)) allPassed = false;
+            if (!VerifyV121Balance(sb)) allPassed = false;
 
             foreach (var faction in new[] { Faction.German, Faction.British })
             {
@@ -441,6 +442,38 @@ namespace SteelSeas.EditorTools
             return allOk;
         }
 
+        private static bool VerifyV121Balance(StringBuilder sb)
+        {
+            var dd = HistoricalDatabase.GetById("Nubian");
+            var bb = HistoricalDatabase.GetById("Bismarck");
+            var light = HistoricalDatabase.GetById("Maestrale");
+            int heavyCrew = 0, lightCrew = 0, heavyFires = 0, lightFires = 0;
+            bool armorOk = true;
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var heavyHe = new DamageModel(bb).ApplyShellImpact(dd, AmmoType.HE,
+                    new Vector3(bb.beamMeters * 0.5f, 1f, 0f), Vector3.right, 10f, 10000f, null, new DeterministicRng(seed));
+                var lightHe = new DamageModel(light).ApplyShellImpact(dd, AmmoType.HE,
+                    new Vector3(light.beamMeters * 0.5f, 1f, 0f), Vector3.right, 10f, 10000f, null, new DeterministicRng(seed));
+                heavyCrew += heavyHe.CrewLost; lightCrew += lightHe.CrewLost;
+                if (heavyHe.StartedFire) heavyFires++;
+                if (lightHe.StartedFire) lightFires++;
+                var ap = new DamageModel(bb).ApplyShellImpact(dd, AmmoType.AP,
+                    new Vector3(bb.beamMeters * 0.5f, 1f, 0f), Vector3.right, 10f, 1000f, null, new DeterministicRng(seed));
+                armorOk &= ap.ResultType == HitResultType.Shatter && !ap.CausedMagazineDetonation;
+            }
+            bool equipmentOk = true;
+            foreach (var spec in HistoricalDatabase.GetAllShips())
+            {
+                if (spec.shipClassCN == "驱逐舰")
+                    equipmentOk &= spec.maxTorpedoSalvos == 2 && spec.apPenetrationAt15kmMm < 65f && spec.heFireChance < 0.08f;
+                else equipmentOk &= spec.maxTorpedoSalvos <= 1;
+            }
+            bool heOk = lightCrew > 0 && heavyCrew < lightCrew * 0.20f && heavyFires < lightFires;
+            sb.AppendLine($"  V121Balance: DD_AP_vs_BB={armorOk}, HE_ProtectedCrew={heavyCrew}/LightCrew={lightCrew}, ProtectedFires={heavyFires}/LightFires={lightFires}, Equipment={equipmentOk} => {(armorOk && heOk && equipmentOk ? "PASS" : "FAIL")}");
+            return armorOk && heOk && equipmentOk;
+        }
+
         private static bool VerifyV11TacticalSystems(StringBuilder sb)
         {
             var scen = BattleScenarioCatalog.CreateCalabria1940(); // 4v5 = 9-ship large fleet
@@ -521,7 +554,7 @@ namespace SteelSeas.EditorTools
             string stage1 = tm.TriggerOrLaunchPlayerTorpedoes();
             bool torpArmOk = dd.TorpedoState == TorpedoTubeState.ArmedAiming && ballistics.ActiveTorpedoes.Count == 0;
             string stage2 = tm.TriggerOrLaunchPlayerTorpedoes();
-            bool torpLaunchOk = dd.TorpedoState == TorpedoTubeState.Reloading && ballistics.ActiveTorpedoes.Count >= 4 && dd.TorpedoReloadSeconds > 30f;
+            bool torpLaunchOk = dd.TorpedoState == TorpedoTubeState.Reloading && ballistics.ActiveTorpedoes.Count >= 4 && dd.TorpedoReloadSeconds >= 149f && dd.TorpedoSalvosRemaining == 1;
 
             // 4. Real-Time Friendly Escort Coordinated Fire (step 12s -> escorts fire automatically!)
             var friendlyShooters = new HashSet<string>();
@@ -532,6 +565,7 @@ namespace SteelSeas.EditorTools
             };
             for (int t = 0; t < 480; t++) tm.StepFixedSimulation(tm.FixedSimStep); // 24s sim time
             bool escortAssistOk = friendlyShooters.Count >= 2;
+            bool torpedoCooldownOk = dd.TorpedoReloadSeconds > 120f && !dd.CanLaunchTorpedoesAt(pola, out _, out _);
 
             // 5. Torpedo Flooding & Evasion Break
             var torpVictim = new DamageModel(HistoricalDatabase.CreateGiulioCesare());
@@ -545,10 +579,10 @@ namespace SteelSeas.EditorTools
             enemyBB.DegradeSolutionFromTargetManeuver(0.88f, tm.Rng);
             bool evasionBreakOk = (solHigh - enemyBB.FireControlSolution) >= 0.20f;
 
-            sb.AppendLine($"  RealtimeReloadGate={reloadGateOk}, ShellFollowStrictLock={shellFollowLockOk} (Locked={camRig.ShellFollowTargetShip?.Spec.shipId}), TwoStageTorpArm={torpArmOk} ({stage1}), TwoStageTorpFire={torpLaunchOk} ({stage2}, Active={ballistics.ActiveTorpedoes.Count}), EscortAssistFire={escortAssistOk} (Shooters={friendlyShooters.Count}), ReconSpot={reconOk}, SmokeScreen={smokeOk}, TorpedoFlood={torpFloodOk}, EvasionBreak={evasionBreakOk}");
+            sb.AppendLine($"  TorpedoCooldown150s={torpedoCooldownOk}, RealtimeReloadGate={reloadGateOk}, ShellFollowStrictLock={shellFollowLockOk} (Locked={camRig.ShellFollowTargetShip?.Spec.shipId}), TwoStageTorpArm={torpArmOk} ({stage1}), TwoStageTorpFire={torpLaunchOk} ({stage2}, Active={ballistics.ActiveTorpedoes.Count}), EscortAssistFire={escortAssistOk} (Shooters={friendlyShooters.Count}), ReconSpot={reconOk}, SmokeScreen={smokeOk}, TorpedoFlood={torpFloodOk}, EvasionBreak={evasionBreakOk}");
 
             UnityEngine.Object.DestroyImmediate(root);
-            return reloadGateOk && shellFollowLockOk && torpArmOk && torpLaunchOk && escortAssistOk && reconOk && smokeOk && torpFloodOk && evasionBreakOk;
+            return reloadGateOk && shellFollowLockOk && torpArmOk && torpLaunchOk && torpedoCooldownOk && escortAssistOk && reconOk && smokeOk && torpFloodOk && evasionBreakOk;
         }
 
         private static void EnsureFolders()

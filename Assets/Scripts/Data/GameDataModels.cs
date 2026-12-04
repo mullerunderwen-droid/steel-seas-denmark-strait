@@ -301,7 +301,7 @@ namespace SteelSeas.Data
                 s.maxTurnRateDegPerSec = Mathf.Max(s.maxTurnRateDegPerSec, 6.2f);
                 s.accelMetersPerSec2 = Mathf.Max(s.accelMetersPerSec2, 1.30f);
                 s.smokeScreenCharges = 2;
-                s.maxTorpedoSalvos = 3;
+                s.maxTorpedoSalvos = 2;
                 s.torpedoRangeMeters = s.faction == Faction.French ? 11000f : 10200f;
                 if (s.torpedoTubesPerBroadside <= 0)
                     s.torpedoTubesPerBroadside = s.faction == Faction.American ? 5 : (s.faction == Faction.French || s.faction == Faction.Italian ? 6 : 4);
@@ -311,7 +311,7 @@ namespace SteelSeas.Data
                 s.maxTurnRateDegPerSec = Mathf.Max(s.maxTurnRateDegPerSec, 4.4f);
                 s.accelMetersPerSec2 = Mathf.Max(s.accelMetersPerSec2, 0.88f);
                 s.smokeScreenCharges = 2;
-                s.maxTorpedoSalvos = 2;
+                s.maxTorpedoSalvos = 1;
                 s.torpedoRangeMeters = 10000f;
                 if (s.torpedoTubesPerBroadside <= 0)
                     s.torpedoTubesPerBroadside = s.faction == Faction.French ? 6 : (s.shipId == "Gloucester" || s.shipId == "Belfast" ? 3 : 4);
@@ -322,13 +322,13 @@ namespace SteelSeas.Data
                 s.maxTurnRateDegPerSec = Mathf.Max(s.maxTurnRateDegPerSec, 3.85f);
                 s.accelMetersPerSec2 = Mathf.Max(s.accelMetersPerSec2, 0.78f);
                 if (s.reconPlaneCount <= 0) s.reconPlaneCount = (s.faction == Faction.American || s.shipId == "PrinzEugen") ? 2 : 1;
-                if (s.shipId == "PrinzEugen") { s.torpedoTubesPerBroadside = 6; s.maxTorpedoSalvos = 2; s.torpedoRangeMeters = 10500f; }
-                else if (s.shipId == "Exeter") { s.torpedoTubesPerBroadside = 3; s.maxTorpedoSalvos = 2; s.torpedoRangeMeters = 10000f; }
-                else if (s.shipId == "Norfolk" || s.shipId == "Suffolk") { s.torpedoTubesPerBroadside = 4; s.maxTorpedoSalvos = 2; s.torpedoRangeMeters = 10000f; }
+                if (s.shipId == "PrinzEugen") { s.torpedoTubesPerBroadside = 6; s.maxTorpedoSalvos = 1; s.torpedoRangeMeters = 10500f; }
+                else if (s.shipId == "Exeter") { s.torpedoTubesPerBroadside = 3; s.maxTorpedoSalvos = 1; s.torpedoRangeMeters = 10000f; }
+                else if (s.shipId == "Norfolk" || s.shipId == "Suffolk") { s.torpedoTubesPerBroadside = 4; s.maxTorpedoSalvos = 1; s.torpedoRangeMeters = 10000f; }
             }
             else if (s.shipClassCN == "袖珍战列舰")
             {
-                s.torpedoTubesPerBroadside = 4; s.maxTorpedoSalvos = 2; s.torpedoRangeMeters = 10500f;
+                s.torpedoTubesPerBroadside = 4; s.maxTorpedoSalvos = 1; s.torpedoRangeMeters = 10500f;
                 s.reconPlaneCount = 1;
             }
             else
@@ -336,7 +336,7 @@ namespace SteelSeas.Data
                 // Battleships / Battlecruisers with historical catapults or torpedo tubes
                 if (s.shipId == "Bismarck" || s.shipId == "Warspite" || s.shipId == "Massachusetts") s.reconPlaneCount = 2;
                 else if (s.shipId == "PrinceOfWales" || s.shipId == "Malaya" || s.shipId == "JeanBart" || s.shipId == "Scharnhorst") s.reconPlaneCount = 1;
-                if (s.shipId == "Scharnhorst") { s.torpedoTubesPerBroadside = 3; s.maxTorpedoSalvos = 2; s.torpedoRangeMeters = 10200f; }
+                if (s.shipId == "Scharnhorst") { s.torpedoTubesPerBroadside = 3; s.maxTorpedoSalvos = 1; s.torpedoRangeMeters = 10200f; }
             }
         }
 
@@ -899,7 +899,7 @@ namespace SteelSeas.Data
                 maxSpeedKnots = 36.0f, accelMetersPerSec2 = 1.15f, maxTurnRateDegPerSec = 5.40f,
                 caliberMm = 150f, muzzleVelocityMps = 835f, maxRangeMeters = 17500f, reloadSeconds = 8.0f,
                 turretTraverseDegPerSec = 11.0f, baseDispersionMetersAt15km = 104f,
-                apDamage = 240f, heDamage = 250f, heFireChance = 0.22f, apPenetrationAt15kmMm = 105f,
+                apDamage = 156.00f, heDamage = 162.50f, heFireChance = 0.07f, apPenetrationAt15kmMm = 57.75f,
                 totalCrew = 332, maxHullHp = 2600f,
                 beltArmorMm = 20f, extremityBeltArmorMm = 14f, deckArmorMm = 16f, citadelDeckArmorMm = 18f,
                 turretArmorMm = 25f, barbetteArmorMm = 20f, superstructureArmorMm = 12f,
@@ -1003,7 +1003,7 @@ namespace SteelSeas.Data
                 maxSpeedKnots = 36.0f, accelMetersPerSec2 = 1.32f, maxTurnRateDegPerSec = 6.3f,
                 caliberMm = 120f, muzzleVelocityMps = 808f, maxRangeMeters = 15500f, reloadSeconds = 7.0f,
                 turretTraverseDegPerSec = 12.5f, baseDispersionMetersAt15km = 98f,
-                apDamage = 180f, heDamage = 205f, heFireChance = 0.20f, apPenetrationAt15kmMm = 82f,
+                apDamage = 117.00f, heDamage = 133.25f, heFireChance = 0.06f, apPenetrationAt15kmMm = 45.10f,
                 totalCrew = 240, maxHullHp = 2200f,
                 beltArmorMm = 18f, extremityBeltArmorMm = 12f, deckArmorMm = 14f, citadelDeckArmorMm = 16f,
                 turretArmorMm = 20f, barbetteArmorMm = 16f, superstructureArmorMm = 10f, magazineVulnerability = 0.16f,
@@ -1048,7 +1048,7 @@ namespace SteelSeas.Data
                 maxSpeedKnots = 38.0f, accelMetersPerSec2 = 1.40f, maxTurnRateDegPerSec = 6.6f,
                 caliberMm = 120f, muzzleVelocityMps = 920f, maxRangeMeters = 16000f, reloadSeconds = 7.5f,
                 turretTraverseDegPerSec = 12.0f, baseDispersionMetersAt15km = 102f,
-                apDamage = 185f, heDamage = 205f, heFireChance = 0.20f, apPenetrationAt15kmMm = 86f,
+                apDamage = 120.25f, heDamage = 133.25f, heFireChance = 0.06f, apPenetrationAt15kmMm = 47.30f,
                 totalCrew = 190, maxHullHp = 1950f,
                 beltArmorMm = 16f, extremityBeltArmorMm = 12f, deckArmorMm = 14f, citadelDeckArmorMm = 14f,
                 turretArmorMm = 18f, barbetteArmorMm = 14f, superstructureArmorMm = 10f, magazineVulnerability = 0.17f,
@@ -1116,7 +1116,7 @@ namespace SteelSeas.Data
                 maxSpeedKnots = 36.5f, accelMetersPerSec2 = 1.38f, maxTurnRateDegPerSec = 6.5f,
                 caliberMm = 127f, muzzleVelocityMps = 792f, maxRangeMeters = 16000f, reloadSeconds = 6.5f,
                 turretTraverseDegPerSec = 13.0f, baseDispersionMetersAt15km = 98f,
-                apDamage = 195f, heDamage = 215f, heFireChance = 0.21f, apPenetrationAt15kmMm = 88f,
+                apDamage = 126.75f, heDamage = 139.75f, heFireChance = 0.06f, apPenetrationAt15kmMm = 48.40f,
                 totalCrew = 276, maxHullHp = 2150f,
                 beltArmorMm = 18f, extremityBeltArmorMm = 12f, deckArmorMm = 14f, citadelDeckArmorMm = 16f,
                 turretArmorMm = 18f, barbetteArmorMm = 14f, superstructureArmorMm = 10f, magazineVulnerability = 0.16f,
@@ -1141,7 +1141,7 @@ namespace SteelSeas.Data
                 maxSpeedKnots = 40.0f, accelMetersPerSec2 = 1.48f, maxTurnRateDegPerSec = 6.7f,
                 caliberMm = 138.6f, muzzleVelocityMps = 840f, maxRangeMeters = 17200f, reloadSeconds = 8.0f,
                 turretTraverseDegPerSec = 11.5f, baseDispersionMetersAt15km = 104f,
-                apDamage = 225f, heDamage = 240f, heFireChance = 0.22f, apPenetrationAt15kmMm = 98f,
+                apDamage = 146.25f, heDamage = 156.00f, heFireChance = 0.07f, apPenetrationAt15kmMm = 53.90f,
                 totalCrew = 230, maxHullHp = 2450f,
                 beltArmorMm = 20f, extremityBeltArmorMm = 14f, deckArmorMm = 15f, citadelDeckArmorMm = 16f,
                 turretArmorMm = 22f, barbetteArmorMm = 16f, superstructureArmorMm = 10f, magazineVulnerability = 0.16f,
@@ -1195,7 +1195,7 @@ namespace SteelSeas.Data
                 maxSpeedKnots = 36.7f, accelMetersPerSec2 = 1.38f, maxTurnRateDegPerSec = 6.5f,
                 caliberMm = 120f, muzzleVelocityMps = 808f, maxRangeMeters = 15500f, reloadSeconds = 6.5f,
                 turretTraverseDegPerSec = 13.0f, baseDispersionMetersAt15km = 96f,
-                apDamage = 180f, heDamage = 205f, heFireChance = 0.21f, apPenetrationAt15kmMm = 82f,
+                apDamage = 117.00f, heDamage = 133.25f, heFireChance = 0.06f, apPenetrationAt15kmMm = 45.10f,
                 totalCrew = 225, maxHullHp = 2150f,
                 beltArmorMm = 18f, extremityBeltArmorMm = 12f, deckArmorMm = 14f, citadelDeckArmorMm = 16f,
                 turretArmorMm = 20f, barbetteArmorMm = 14f, superstructureArmorMm = 10f, magazineVulnerability = 0.16f,
