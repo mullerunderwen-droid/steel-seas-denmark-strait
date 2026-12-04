@@ -1,0 +1,97 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9503cb40fa3e91349aa727c100a49320, type: 3}
+  m_Name: Ship_GiulioCesare
+  m_EditorClassIdentifier: 
+  spec:
+    shipId: GiulioCesare
+    modelShipId: 
+    textureShipId: 
+    displayNameCN: "\u6731\u5229\u5965\xB7\u51EF\u6492\u53F7 (RN Giulio Cesare)"
+    displayNameEN: RN Giulio Cesare
+    shipClassCN: "\u6218\u5217\u8230"
+    faction: 2
+    lengthMeters: 186.4
+    beamMeters: 28
+    draftMeters: 9.2
+    displacementTons: 29032
+    maxSpeedKnots: 28
+    accelMetersPerSec2: 0.54
+    maxTurnRateDegPerSec: 2.85
+    caliberMm: 320
+    muzzleVelocityMps: 830
+    maxRangeMeters: 26000
+    reloadSeconds: 25
+    turretTraverseDegPerSec: 5.4
+    baseDispersionMetersAt15km: 145
+    apDamage: 1080
+    heDamage: 580
+    heFireChance: 0.16
+    apPenetrationAt15kmMm: 395
+    totalCrew: 1236
+    maxHullHp: 9600
+    beltArmorMm: 250
+    extremityBeltArmorMm: 80
+    deckArmorMm: 95
+    citadelDeckArmorMm: 110
+    turretArmorMm: 280
+    barbetteArmorMm: 280
+    superstructureArmorMm: 26
+    magazineVulnerability: 0.1
+    reliabilityPenalty: 0
+    historicalNoteCN: "\u610F\u5927\u5229\u52A0\u5BCC\u5C14\u4F2F\u7235\u7EA7\u73B0\u4EE3\u5316\u6218\u5217\u8230\uFF0C\u7F16\u5236\u4E58\u54581236\u4EBA\u3002\u72EC\u72793+2+2+3\u517110\u95E8\u9AD8\u521D\u901F320mm\u4E3B\u70AE\u4E0E\u7EA2\u767D\u6761\u7EB9\u8230\u824F\uFF0C\u822A\u901F\u4F18\u4E8E\u538C\u6218\u53F7\u4F46250mm\u4E3B\u88C5\u504F\u8584\u3002"
+    turrets:
+    - turretName: "1\u53F7\u4E09\u8054"
+      shortCode: 1
+      gunCount: 3
+      yFracFromCenter: 0.3
+      heightAboveWater: 7.3
+      barrelLength: 14
+      isAftFacing: 0
+      minArcDeg: 0
+      maxArcDeg: 0
+      deadZoneHalfDeg: 35
+    - turretName: "2\u53F7\u53CC\u8054"
+      shortCode: 2
+      gunCount: 2
+      yFracFromCenter: 0.21
+      heightAboveWater: 10.7
+      barrelLength: 14
+      isAftFacing: 0
+      minArcDeg: 0
+      maxArcDeg: 0
+      deadZoneHalfDeg: 30
+    - turretName: "3\u53F7\u53CC\u8054"
+      shortCode: 3
+      gunCount: 2
+      yFracFromCenter: -0.22
+      heightAboveWater: 10.4
+      barrelLength: 14
+      isAftFacing: 1
+      minArcDeg: 0
+      maxArcDeg: 0
+      deadZoneHalfDeg: 32
+    - turretName: "4\u53F7\u4E09\u8054"
+      shortCode: 4
+      gunCount: 3
+      yFracFromCenter: -0.31
+      heightAboveWater: 7.2
+      barrelLength: 14
+      isAftFacing: 1
+      minArcDeg: 0
+      maxArcDeg: 0
+      deadZoneHalfDeg: 38
+    torpedoTubesPerBroadside: 0
+    maxTorpedoSalvos: 0
+    torpedoRangeMeters: 0
+    reconPlaneCount: 0
+    smokeScreenCharges: 0

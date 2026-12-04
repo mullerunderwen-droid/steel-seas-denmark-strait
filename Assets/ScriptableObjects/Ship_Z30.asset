@@ -1,0 +1,87 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9503cb40fa3e91349aa727c100a49320, type: 3}
+  m_Name: Ship_Z30
+  m_EditorClassIdentifier: 
+  spec:
+    shipId: Z30
+    modelShipId: Z29
+    textureShipId: Z29
+    displayNameCN: "Z-30 \u9A71\u9010\u8230 (KMS Z-30)"
+    displayNameEN: KMS Z-30 (Type 1936A)
+    shipClassCN: "\u9A71\u9010\u8230"
+    faction: 0
+    lengthMeters: 127
+    beamMeters: 12
+    draftMeters: 4.2
+    displacementTons: 3691
+    maxSpeedKnots: 36
+    accelMetersPerSec2: 1.3
+    maxTurnRateDegPerSec: 6.2
+    caliberMm: 150
+    muzzleVelocityMps: 835
+    maxRangeMeters: 17500
+    reloadSeconds: 8
+    turretTraverseDegPerSec: 11
+    baseDispersionMetersAt15km: 104
+    apDamage: 240
+    heDamage: 250
+    heFireChance: 0.22
+    apPenetrationAt15kmMm: 105
+    totalCrew: 332
+    maxHullHp: 2600
+    beltArmorMm: 20
+    extremityBeltArmorMm: 14
+    deckArmorMm: 16
+    citadelDeckArmorMm: 18
+    turretArmorMm: 25
+    barbetteArmorMm: 20
+    superstructureArmorMm: 12
+    magazineVulnerability: 0.16
+    reliabilityPenalty: 0
+    historicalNoteCN: "\u5FB7\u519B\u7B2C4\u9A71\u9010\u8230\u961F\u7EB3\u5C14\u7EF4\u514B\u578B\u91CD\u9A71\uFF0C\u914D4\u95E8150mm\u8230\u70AE\u30018\u7BA1\u9C7C\u96F7\u4E0E\u70DF\u5E55\uFF0C\u5317\u89D2\u62A4\u822A\u6C99\u6069\u970D\u65AF\u7279\u53F7\u7A81\u56F4\u3002"
+    turrets:
+    - turretName: "A \u53CC\u8054"
+      shortCode: A
+      gunCount: 2
+      yFracFromCenter: 0.3
+      heightAboveWater: 4.6
+      barrelLength: 7.2
+      isAftFacing: 0
+      minArcDeg: 0
+      maxArcDeg: 0
+      deadZoneHalfDeg: 34
+    - turretName: "B \u5355\u88C5"
+      shortCode: B
+      gunCount: 1
+      yFracFromCenter: -0.22
+      heightAboveWater: 4.9
+      barrelLength: 7
+      isAftFacing: 1
+      minArcDeg: 0
+      maxArcDeg: 0
+      deadZoneHalfDeg: 32
+    - turretName: "C \u5355\u88C5"
+      shortCode: C
+      gunCount: 1
+      yFracFromCenter: -0.33
+      heightAboveWater: 4.2
+      barrelLength: 7
+      isAftFacing: 1
+      minArcDeg: 0
+      maxArcDeg: 0
+      deadZoneHalfDeg: 38
+    torpedoTubesPerBroadside: 4
+    maxTorpedoSalvos: 3
+    torpedoRangeMeters: 10200
+    reconPlaneCount: 0
+    smokeScreenCharges: 2

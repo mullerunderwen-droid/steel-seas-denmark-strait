@@ -1,0 +1,87 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9503cb40fa3e91349aa727c100a49320, type: 3}
+  m_Name: Ship_PrinceOfWales
+  m_EditorClassIdentifier: 
+  spec:
+    shipId: PrinceOfWales
+    modelShipId: 
+    textureShipId: 
+    displayNameCN: "\u5A01\u5C14\u58EB\u4EB2\u738B\u53F7 (HMS Prince of Wales)"
+    displayNameEN: HMS Prince of Wales
+    shipClassCN: "\u6218\u5217\u8230"
+    faction: 1
+    lengthMeters: 227.1
+    beamMeters: 31.4
+    draftMeters: 9.9
+    displacementTons: 43800
+    maxSpeedKnots: 28.5
+    accelMetersPerSec2: 0.44
+    maxTurnRateDegPerSec: 2.32
+    caliberMm: 356
+    muzzleVelocityMps: 757
+    maxRangeMeters: 25000
+    reloadSeconds: 30
+    turretTraverseDegPerSec: 4.4
+    baseDispersionMetersAt15km: 144
+    apDamage: 1220
+    heDamage: 650
+    heFireChance: 0.15
+    apPenetrationAt15kmMm: 430
+    totalCrew: 1560
+    maxHullHp: 11800
+    beltArmorMm: 373
+    extremityBeltArmorMm: 114
+    deckArmorMm: 149
+    citadelDeckArmorMm: 152
+    turretArmorMm: 324
+    barbetteArmorMm: 324
+    superstructureArmorMm: 38
+    magazineVulnerability: 0.06
+    reliabilityPenalty: 0.08
+    historicalNoteCN: "\u82F1\u738B\u4E54\u6CBB\u4E94\u4E16\u7EA7\u65B0\u9510\u6218\u5217\u8230\uFF0C\u7F16\u5236\u4E58\u54581560\u4EBA\u3002373mm\u4E3B\u88C5\u4E0E152mm\u5F39\u836F\u5E93\u7532\u677F\u5168\u573A\u6700\u539A\uFF0C10\u95E8356mm\u4E3B\u70AE\u6295\u5C04\u91CF\u60CA\u4EBA\u3002"
+    turrets:
+    - turretName: "A \u56DB\u8054\u70AE\u5854"
+      shortCode: A
+      gunCount: 4
+      yFracFromCenter: 0.3
+      heightAboveWater: 8.2
+      barrelLength: 15.2
+      isAftFacing: 0
+      minArcDeg: 0
+      maxArcDeg: 0
+      deadZoneHalfDeg: 38
+    - turretName: "B \u53CC\u8054\u70AE\u5854"
+      shortCode: B
+      gunCount: 2
+      yFracFromCenter: 0.21
+      heightAboveWater: 11.9
+      barrelLength: 15.2
+      isAftFacing: 0
+      minArcDeg: 0
+      maxArcDeg: 0
+      deadZoneHalfDeg: 32
+    - turretName: "Y \u56DB\u8054\u70AE\u5854"
+      shortCode: Y
+      gunCount: 4
+      yFracFromCenter: -0.3
+      heightAboveWater: 8.2
+      barrelLength: 15.2
+      isAftFacing: 1
+      minArcDeg: 0
+      maxArcDeg: 0
+      deadZoneHalfDeg: 40
+    torpedoTubesPerBroadside: 0
+    maxTorpedoSalvos: 0
+    torpedoRangeMeters: 0
+    reconPlaneCount: 1
+    smokeScreenCharges: 0

@@ -1,0 +1,97 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9503cb40fa3e91349aa727c100a49320, type: 3}
+  m_Name: Ship_Malaya
+  m_EditorClassIdentifier: 
+  spec:
+    shipId: Malaya
+    modelShipId: Malaya
+    textureShipId: Malaya
+    displayNameCN: "\u9A6C\u6765\u4E9A\u53F7 (HMS Malaya)"
+    displayNameEN: HMS Malaya
+    shipClassCN: "\u6218\u5217\u8230"
+    faction: 1
+    lengthMeters: 195.8
+    beamMeters: 31.7
+    draftMeters: 9.8
+    displacementTons: 36450
+    maxSpeedKnots: 24
+    accelMetersPerSec2: 0.42
+    maxTurnRateDegPerSec: 2.65
+    caliberMm: 381
+    muzzleVelocityMps: 752
+    maxRangeMeters: 26500
+    reloadSeconds: 27
+    turretTraverseDegPerSec: 4.8
+    baseDispersionMetersAt15km: 132
+    apDamage: 1480
+    heDamage: 760
+    heFireChance: 0.17
+    apPenetrationAt15kmMm: 465
+    totalCrew: 1220
+    maxHullHp: 10800
+    beltArmorMm: 330
+    extremityBeltArmorMm: 102
+    deckArmorMm: 102
+    citadelDeckArmorMm: 127
+    turretArmorMm: 330
+    barbetteArmorMm: 254
+    superstructureArmorMm: 32
+    magazineVulnerability: 0.08
+    reliabilityPenalty: 0
+    historicalNoteCN: "\u4F0A\u4E3D\u838E\u767D\u5973\u738B\u7EA7\u6218\u5217\u8230\uFF0C\u4FDD\u7559\u4E09\u811A\u4E3B\u6845\u4E0E\u8F7B\u4FBF\u8230\u6865\uFF0C\u4E0E\u538C\u6218\u53F7\u7EC4\u6210\u5730\u4E2D\u6D77\u53CC381mm\u91CD\u70AE\u7EB5\u961F\u3002"
+    turrets:
+    - turretName: "A \u70AE\u5854"
+      shortCode: A
+      gunCount: 2
+      yFracFromCenter: 0.29
+      heightAboveWater: 7.8
+      barrelLength: 15.6
+      isAftFacing: 0
+      minArcDeg: 0
+      maxArcDeg: 0
+      deadZoneHalfDeg: 36
+    - turretName: "B \u70AE\u5854"
+      shortCode: B
+      gunCount: 2
+      yFracFromCenter: 0.2
+      heightAboveWater: 11.3
+      barrelLength: 15.6
+      isAftFacing: 0
+      minArcDeg: 0
+      maxArcDeg: 0
+      deadZoneHalfDeg: 30
+    - turretName: "X \u70AE\u5854"
+      shortCode: X
+      gunCount: 2
+      yFracFromCenter: -0.22
+      heightAboveWater: 10.9
+      barrelLength: 15.6
+      isAftFacing: 1
+      minArcDeg: 0
+      maxArcDeg: 0
+      deadZoneHalfDeg: 32
+    - turretName: "Y \u70AE\u5854"
+      shortCode: Y
+      gunCount: 2
+      yFracFromCenter: -0.31
+      heightAboveWater: 7.7
+      barrelLength: 15.6
+      isAftFacing: 1
+      minArcDeg: 0
+      maxArcDeg: 0
+      deadZoneHalfDeg: 38
+    torpedoTubesPerBroadside: 0
+    maxTorpedoSalvos: 0
+    torpedoRangeMeters: 0
+    reconPlaneCount: 1
+    smokeScreenCharges: 0

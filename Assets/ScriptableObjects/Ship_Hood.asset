@@ -1,0 +1,97 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9503cb40fa3e91349aa727c100a49320, type: 3}
+  m_Name: Ship_Hood
+  m_EditorClassIdentifier: 
+  spec:
+    shipId: Hood
+    modelShipId: 
+    textureShipId: 
+    displayNameCN: "\u80E1\u5FB7\u53F7 (HMS Hood)"
+    displayNameEN: HMS Hood
+    shipClassCN: "\u6218\u5217\u5DE1\u6D0B\u8230"
+    faction: 1
+    lengthMeters: 262.3
+    beamMeters: 31.7
+    draftMeters: 10.2
+    displacementTons: 47430
+    maxSpeedKnots: 31
+    accelMetersPerSec2: 0.5
+    maxTurnRateDegPerSec: 2.5
+    caliberMm: 381
+    muzzleVelocityMps: 752
+    maxRangeMeters: 25500
+    reloadSeconds: 28
+    turretTraverseDegPerSec: 4.6
+    baseDispersionMetersAt15km: 148
+    apDamage: 1480
+    heDamage: 760
+    heFireChance: 0.17
+    apPenetrationAt15kmMm: 455
+    totalCrew: 1418
+    maxHullHp: 11200
+    beltArmorMm: 305
+    extremityBeltArmorMm: 127
+    deckArmorMm: 76
+    citadelDeckArmorMm: 76
+    turretArmorMm: 381
+    barbetteArmorMm: 305
+    superstructureArmorMm: 25
+    magazineVulnerability: 0.34
+    reliabilityPenalty: 0
+    historicalNoteCN: "\u7687\u5BB6\u6D77\u519B\u9A84\u50B2\uFF0C\u7F16\u5236\u4E58\u54581418\u4EBA\u300231\u8282\u9AD8\u901F\u914D8\u95E8381mm\u91CD\u70AE\uFF0C\u4F46\u540E\u90E8\u5F39\u836F\u5E93\u4E0A\u65B976mm\u6C34\u5E73\u7532\u677F\u8F83\u8584\uFF0C\u8FDC\u8DDD\u5927\u843D\u89D2\u7A7F\u7532\u5F39\u6709\u6B89\u7206\u98CE\u9669\uFF0C\u5EFA\u8BAE\u8FC5\u901F\u62C9\u8FD1\u8DDD\u79BB\uFF01"
+    turrets:
+    - turretName: "A \u70AE\u5854"
+      shortCode: A
+      gunCount: 2
+      yFracFromCenter: 0.3
+      heightAboveWater: 7.8
+      barrelLength: 15.8
+      isAftFacing: 0
+      minArcDeg: 0
+      maxArcDeg: 0
+      deadZoneHalfDeg: 36
+    - turretName: "B \u70AE\u5854"
+      shortCode: B
+      gunCount: 2
+      yFracFromCenter: 0.22
+      heightAboveWater: 11.2
+      barrelLength: 15.8
+      isAftFacing: 0
+      minArcDeg: 0
+      maxArcDeg: 0
+      deadZoneHalfDeg: 30
+    - turretName: "X \u70AE\u5854"
+      shortCode: X
+      gunCount: 2
+      yFracFromCenter: -0.24
+      heightAboveWater: 10.4
+      barrelLength: 15.8
+      isAftFacing: 1
+      minArcDeg: 0
+      maxArcDeg: 0
+      deadZoneHalfDeg: 34
+    - turretName: "Y \u70AE\u5854"
+      shortCode: Y
+      gunCount: 2
+      yFracFromCenter: -0.33
+      heightAboveWater: 7
+      barrelLength: 15.8
+      isAftFacing: 1
+      minArcDeg: 0
+      maxArcDeg: 0
+      deadZoneHalfDeg: 40
+    torpedoTubesPerBroadside: 0
+    maxTorpedoSalvos: 0
+    torpedoRangeMeters: 0
+    reconPlaneCount: 0
+    smokeScreenCharges: 0

@@ -1,0 +1,97 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9503cb40fa3e91349aa727c100a49320, type: 3}
+  m_Name: Ship_Wilkes
+  m_EditorClassIdentifier: 
+  spec:
+    shipId: Wilkes
+    modelShipId: 
+    textureShipId: 
+    displayNameCN: "\u5A01\u5C14\u514B\u65AF\u53F7 (USS Wilkes)"
+    displayNameEN: USS Wilkes (DD-441)
+    shipClassCN: "\u9A71\u9010\u8230"
+    faction: 3
+    lengthMeters: 103.9
+    beamMeters: 10.8
+    draftMeters: 3.6
+    displacementTons: 2395
+    maxSpeedKnots: 36.5
+    accelMetersPerSec2: 1.38
+    maxTurnRateDegPerSec: 6.5
+    caliberMm: 127
+    muzzleVelocityMps: 792
+    maxRangeMeters: 16000
+    reloadSeconds: 6.5
+    turretTraverseDegPerSec: 13
+    baseDispersionMetersAt15km: 98
+    apDamage: 195
+    heDamage: 215
+    heFireChance: 0.21
+    apPenetrationAt15kmMm: 88
+    totalCrew: 276
+    maxHullHp: 2150
+    beltArmorMm: 18
+    extremityBeltArmorMm: 12
+    deckArmorMm: 14
+    citadelDeckArmorMm: 16
+    turretArmorMm: 18
+    barbetteArmorMm: 14
+    superstructureArmorMm: 10
+    magazineVulnerability: 0.16
+    reliabilityPenalty: 0
+    historicalNoteCN: "\u7F8E\u56FD\u683C\u91CC\u592B\u65AF\u7EA7\u9AD8\u901F\u9A71\u9010\u8230\uFF0C4\u95E8\u9AD8\u5C04\u901F127mm\u8230\u70AE\u30015\u7BA1Mk.15\u9C7C\u96F7\u9F50\u5C04\u4E0E\u5316\u5B66\u70DF\u5E55\uFF0C\u5361\u8428\u5E03\u5170\u5361\u524D\u536B\u5C16\u5175\u3002"
+    turrets:
+    - turretName: "1\u53F7\u70AE\u5854"
+      shortCode: 1
+      gunCount: 1
+      yFracFromCenter: 0.3
+      heightAboveWater: 4.1
+      barrelLength: 6
+      isAftFacing: 0
+      minArcDeg: 0
+      maxArcDeg: 0
+      deadZoneHalfDeg: 34
+    - turretName: "2\u53F7\u70AE\u5854"
+      shortCode: 2
+      gunCount: 1
+      yFracFromCenter: 0.2
+      heightAboveWater: 5.9
+      barrelLength: 6
+      isAftFacing: 0
+      minArcDeg: 0
+      maxArcDeg: 0
+      deadZoneHalfDeg: 30
+    - turretName: "3\u53F7\u70AE\u5854"
+      shortCode: 3
+      gunCount: 1
+      yFracFromCenter: -0.22
+      heightAboveWater: 5.1
+      barrelLength: 6
+      isAftFacing: 1
+      minArcDeg: 0
+      maxArcDeg: 0
+      deadZoneHalfDeg: 32
+    - turretName: "4\u53F7\u70AE\u5854"
+      shortCode: 4
+      gunCount: 1
+      yFracFromCenter: -0.32
+      heightAboveWater: 3.9
+      barrelLength: 6
+      isAftFacing: 1
+      minArcDeg: 0
+      maxArcDeg: 0
+      deadZoneHalfDeg: 38
+    torpedoTubesPerBroadside: 5
+    maxTorpedoSalvos: 3
+    torpedoRangeMeters: 10200
+    reconPlaneCount: 0
+    smokeScreenCharges: 2

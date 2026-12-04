@@ -1,0 +1,97 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9503cb40fa3e91349aa727c100a49320, type: 3}
+  m_Name: Ship_Norfolk
+  m_EditorClassIdentifier: 
+  spec:
+    shipId: Norfolk
+    modelShipId: 
+    textureShipId: 
+    displayNameCN: "\u8BFA\u798F\u514B\u53F7 (HMS Norfolk)"
+    displayNameEN: HMS Norfolk
+    shipClassCN: "\u91CD\u5DE1\u6D0B\u8230"
+    faction: 1
+    lengthMeters: 192.9
+    beamMeters: 20.1
+    draftMeters: 6.4
+    displacementTons: 13420
+    maxSpeedKnots: 32.2
+    accelMetersPerSec2: 0.78
+    maxTurnRateDegPerSec: 3.9
+    caliberMm: 203
+    muzzleVelocityMps: 855
+    maxRangeMeters: 22800
+    reloadSeconds: 14.5
+    turretTraverseDegPerSec: 7.6
+    baseDispersionMetersAt15km: 114
+    apDamage: 475
+    heDamage: 390
+    heFireChance: 0.21
+    apPenetrationAt15kmMm: 182
+    totalCrew: 784
+    maxHullHp: 5800
+    beltArmorMm: 114
+    extremityBeltArmorMm: 38
+    deckArmorMm: 51
+    citadelDeckArmorMm: 76
+    turretArmorMm: 51
+    barbetteArmorMm: 38
+    superstructureArmorMm: 18
+    magazineVulnerability: 0.13
+    reliabilityPenalty: 0
+    historicalNoteCN: "\u82F1\u56FD\u90E1\u7EA7\u4E09\u70DF\u56F1\u91CD\u5DE1\u6D0B\u8230\uFF0C\u4E39\u9EA6\u6D77\u5CE1\u4E0E\u5317\u89D2\u6D77\u6218\u53CC\u6599\u529F\u52CB\u8230\uFF01\u914D\u5907\u96F7\u8FBE\u3001\u4FA6\u5BDF\u673A\u4E0E8\u7BA1533mm\u9C7C\u96F7\u3002"
+    turrets:
+    - turretName: "A \u70AE\u5854"
+      shortCode: A
+      gunCount: 2
+      yFracFromCenter: 0.31
+      heightAboveWater: 7.3
+      barrelLength: 10.8
+      isAftFacing: 0
+      minArcDeg: 0
+      maxArcDeg: 0
+      deadZoneHalfDeg: 34
+    - turretName: "B \u70AE\u5854"
+      shortCode: B
+      gunCount: 2
+      yFracFromCenter: 0.22
+      heightAboveWater: 10.1
+      barrelLength: 10.8
+      isAftFacing: 0
+      minArcDeg: 0
+      maxArcDeg: 0
+      deadZoneHalfDeg: 30
+    - turretName: "X \u70AE\u5854"
+      shortCode: X
+      gunCount: 2
+      yFracFromCenter: -0.24
+      heightAboveWater: 9.9
+      barrelLength: 10.8
+      isAftFacing: 1
+      minArcDeg: 0
+      maxArcDeg: 0
+      deadZoneHalfDeg: 32
+    - turretName: "Y \u70AE\u5854"
+      shortCode: Y
+      gunCount: 2
+      yFracFromCenter: -0.33
+      heightAboveWater: 7.2
+      barrelLength: 10.8
+      isAftFacing: 1
+      minArcDeg: 0
+      maxArcDeg: 0
+      deadZoneHalfDeg: 38
+    torpedoTubesPerBroadside: 4
+    maxTorpedoSalvos: 2
+    torpedoRangeMeters: 10000
+    reconPlaneCount: 1
+    smokeScreenCharges: 0

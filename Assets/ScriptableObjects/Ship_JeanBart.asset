@@ -1,0 +1,77 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9503cb40fa3e91349aa727c100a49320, type: 3}
+  m_Name: Ship_JeanBart
+  m_EditorClassIdentifier: 
+  spec:
+    shipId: JeanBart
+    modelShipId: 
+    textureShipId: 
+    displayNameCN: "\u8BA9\xB7\u5DF4\u5C14\u53F7 (MN Jean Bart)"
+    displayNameEN: MN Jean Bart
+    shipClassCN: "\u6218\u5217\u8230"
+    faction: 4
+    lengthMeters: 247.9
+    beamMeters: 33
+    draftMeters: 9.6
+    displacementTons: 47548
+    maxSpeedKnots: 30
+    accelMetersPerSec2: 0.5
+    maxTurnRateDegPerSec: 2.55
+    caliberMm: 380
+    muzzleVelocityMps: 830
+    maxRangeMeters: 27000
+    reloadSeconds: 27
+    turretTraverseDegPerSec: 5.2
+    baseDispersionMetersAt15km: 140
+    apDamage: 1520
+    heDamage: 760
+    heFireChance: 0.17
+    apPenetrationAt15kmMm: 500
+    totalCrew: 1550
+    maxHullHp: 12200
+    beltArmorMm: 343
+    extremityBeltArmorMm: 100
+    deckArmorMm: 150
+    citadelDeckArmorMm: 170
+    turretArmorMm: 430
+    barbetteArmorMm: 405
+    superstructureArmorMm: 34
+    magazineVulnerability: 0.06
+    reliabilityPenalty: 0
+    historicalNoteCN: "\u6CD5\u56FD\u9ECE\u585E\u7559\u7EA7\u9AD8\u901F\u6218\u5217\u8230\uFF0C\u7F16\u5236\u4E58\u54581550\u4EBA\u30028\u95E8380mm\u9AD8\u521D\u901F\u4E3B\u70AE\u5168\u90E8\u524D\u7F6E\uFF082\xD74\u56DB\u8054\u88C5\uFF09\uFF0C\u8230\u824F\u6B63\u5BF9\u654C\u8230\u5373\u53EF\u53D1\u6325100%\u9F50\u5C04\u706B\u529B\u5E76\u6700\u5927\u5316\u6446\u89D2\u8DF3\u5F39\uFF01"
+    turrets:
+    - turretName: "1\u53F7\u524D\u7F6E\u56DB\u8054"
+      shortCode: I
+      gunCount: 4
+      yFracFromCenter: 0.32
+      heightAboveWater: 8.1
+      barrelLength: 17
+      isAftFacing: 0
+      minArcDeg: 0
+      maxArcDeg: 0
+      deadZoneHalfDeg: 34
+    - turretName: "2\u53F7\u524D\u7F6E\u56DB\u8054"
+      shortCode: II
+      gunCount: 4
+      yFracFromCenter: 0.19
+      heightAboveWater: 11.8
+      barrelLength: 17
+      isAftFacing: 0
+      minArcDeg: 0
+      maxArcDeg: 0
+      deadZoneHalfDeg: 28
+    torpedoTubesPerBroadside: 0
+    maxTorpedoSalvos: 0
+    torpedoRangeMeters: 0
+    reconPlaneCount: 1
+    smokeScreenCharges: 0

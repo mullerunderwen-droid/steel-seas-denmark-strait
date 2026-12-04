@@ -1,0 +1,107 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9503cb40fa3e91349aa727c100a49320, type: 3}
+  m_Name: Ship_Albatros
+  m_EditorClassIdentifier: 
+  spec:
+    shipId: Albatros
+    modelShipId: Milan
+    textureShipId: Milan
+    displayNameCN: "\u4FE1\u5929\u7FC1\u53F7 (MN Albatros)"
+    displayNameEN: MN Albatros
+    shipClassCN: "\u9A71\u9010\u8230"
+    faction: 4
+    lengthMeters: 129
+    beamMeters: 11.8
+    draftMeters: 4.1
+    displacementTons: 3140
+    maxSpeedKnots: 40
+    accelMetersPerSec2: 1.48
+    maxTurnRateDegPerSec: 6.7
+    caliberMm: 138.6
+    muzzleVelocityMps: 840
+    maxRangeMeters: 17200
+    reloadSeconds: 8
+    turretTraverseDegPerSec: 11.5
+    baseDispersionMetersAt15km: 104
+    apDamage: 225
+    heDamage: 240
+    heFireChance: 0.22
+    apPenetrationAt15kmMm: 98
+    totalCrew: 230
+    maxHullHp: 2450
+    beltArmorMm: 20
+    extremityBeltArmorMm: 14
+    deckArmorMm: 15
+    citadelDeckArmorMm: 16
+    turretArmorMm: 22
+    barbetteArmorMm: 16
+    superstructureArmorMm: 10
+    magazineVulnerability: 0.16
+    reliabilityPenalty: 0
+    historicalNoteCN: "\u6CD5\u56FD\u9E70\u7EA7\u56DB\u70DF\u56F1\u8D85\u7EA7\u9A71\u9010\u8230\uFF0C\u4E0E\u7C73\u5170\u53F7\u5728\u5361\u8428\u5E03\u5170\u5361\u5E76\u80A9\u9AD8\u901F\u96F7\u51FB\u7A81\u9632\u3002"
+    turrets:
+    - turretName: "1\u53F7\u70AE"
+      shortCode: 1
+      gunCount: 1
+      yFracFromCenter: 0.32
+      heightAboveWater: 4.4
+      barrelLength: 6.8
+      isAftFacing: 0
+      minArcDeg: 0
+      maxArcDeg: 0
+      deadZoneHalfDeg: 34
+    - turretName: "2\u53F7\u70AE"
+      shortCode: 2
+      gunCount: 1
+      yFracFromCenter: 0.22
+      heightAboveWater: 6.3
+      barrelLength: 6.8
+      isAftFacing: 0
+      minArcDeg: 0
+      maxArcDeg: 0
+      deadZoneHalfDeg: 30
+    - turretName: "3\u53F7\u70AE"
+      shortCode: 3
+      gunCount: 1
+      yFracFromCenter: -0.03
+      heightAboveWater: 5.7
+      barrelLength: 6.8
+      isAftFacing: 1
+      minArcDeg: 0
+      maxArcDeg: 0
+      deadZoneHalfDeg: 36
+    - turretName: "4\u53F7\u70AE"
+      shortCode: 4
+      gunCount: 1
+      yFracFromCenter: -0.23
+      heightAboveWater: 5.5
+      barrelLength: 6.8
+      isAftFacing: 1
+      minArcDeg: 0
+      maxArcDeg: 0
+      deadZoneHalfDeg: 32
+    - turretName: "5\u53F7\u70AE"
+      shortCode: 5
+      gunCount: 1
+      yFracFromCenter: -0.33
+      heightAboveWater: 4.2
+      barrelLength: 6.8
+      isAftFacing: 1
+      minArcDeg: 0
+      maxArcDeg: 0
+      deadZoneHalfDeg: 38
+    torpedoTubesPerBroadside: 6
+    maxTorpedoSalvos: 3
+    torpedoRangeMeters: 11000
+    reconPlaneCount: 0
+    smokeScreenCharges: 2

@@ -1,0 +1,97 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9503cb40fa3e91349aa727c100a49320, type: 3}
+  m_Name: Ship_PrinzEugen
+  m_EditorClassIdentifier: 
+  spec:
+    shipId: PrinzEugen
+    modelShipId: 
+    textureShipId: 
+    displayNameCN: "\u6B27\u6839\u4EB2\u738B\u53F7 (Prinz Eugen)"
+    displayNameEN: KMS Prinz Eugen
+    shipClassCN: "\u91CD\u5DE1\u6D0B\u8230"
+    faction: 0
+    lengthMeters: 212.5
+    beamMeters: 21.8
+    draftMeters: 7.2
+    displacementTons: 19050
+    maxSpeedKnots: 32
+    accelMetersPerSec2: 0.78
+    maxTurnRateDegPerSec: 3.85
+    caliberMm: 203
+    muzzleVelocityMps: 925
+    maxRangeMeters: 22500
+    reloadSeconds: 14
+    turretTraverseDegPerSec: 7.5
+    baseDispersionMetersAt15km: 112
+    apDamage: 480
+    heDamage: 390
+    heFireChance: 0.22
+    apPenetrationAt15kmMm: 185
+    totalCrew: 1382
+    maxHullHp: 6400
+    beltArmorMm: 80
+    extremityBeltArmorMm: 40
+    deckArmorMm: 50
+    citadelDeckArmorMm: 50
+    turretArmorMm: 105
+    barbetteArmorMm: 80
+    superstructureArmorMm: 20
+    magazineVulnerability: 0.14
+    reliabilityPenalty: 0
+    historicalNoteCN: "\u5E0C\u4F69\u5C14\u6D77\u519B\u4E0A\u5C06\u7EA7\u91CD\u5DE1\u6D0B\u8230\uFF0C\u7F16\u5236\u4E58\u54581382\u4EBA\u3002\u9AD8\u901F\u9AD8\u5C04\u901F\uFF0CHE\u7EB5\u706B\u6740\u4F24\u4E0A\u5C42\u4E58\u5458\u51FA\u4F17\uFF0C\u4F4680mm\u88C5\u7532\u5207\u5FCC\u786C\u6297\u6218\u5217\u8230\u4E3B\u70AE\u3002"
+    turrets:
+    - turretName: Anton (A)
+      shortCode: A
+      gunCount: 2
+      yFracFromCenter: 0.31
+      heightAboveWater: 6.7
+      barrelLength: 11.2
+      isAftFacing: 0
+      minArcDeg: 0
+      maxArcDeg: 0
+      deadZoneHalfDeg: 35
+    - turretName: Bruno (B)
+      shortCode: B
+      gunCount: 2
+      yFracFromCenter: 0.23
+      heightAboveWater: 9.6
+      barrelLength: 11.2
+      isAftFacing: 0
+      minArcDeg: 0
+      maxArcDeg: 0
+      deadZoneHalfDeg: 30
+    - turretName: Caesar (C)
+      shortCode: C
+      gunCount: 2
+      yFracFromCenter: -0.23
+      heightAboveWater: 9.4
+      barrelLength: 11.2
+      isAftFacing: 1
+      minArcDeg: 0
+      maxArcDeg: 0
+      deadZoneHalfDeg: 32
+    - turretName: Dora (D)
+      shortCode: D
+      gunCount: 2
+      yFracFromCenter: -0.31
+      heightAboveWater: 6.6
+      barrelLength: 11.2
+      isAftFacing: 1
+      minArcDeg: 0
+      maxArcDeg: 0
+      deadZoneHalfDeg: 38
+    torpedoTubesPerBroadside: 6
+    maxTorpedoSalvos: 2
+    torpedoRangeMeters: 10500
+    reconPlaneCount: 2
+    smokeScreenCharges: 0
